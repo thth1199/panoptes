@@ -18,7 +18,9 @@ static void log_firmware(const char *role)
         elf_sha256[2 * i + 1] = hex[byte & 15];
     }
     elf_sha256[sizeof(elf_sha256) - 1] = '\0';
-#ifdef CONFIG_A3_FHSS
+#if defined(CONFIG_A3_VGA_PROBE)
+    const char *mode = "VGA-PROBE";
+#elif defined(CONFIG_A3_FHSS)
     const char *mode = "FHSS";
 #else
     char mode[16];
@@ -38,9 +40,18 @@ void app_main(void)
         ESP_LOGE("video", "Unassigned board %02x:%02x:%02x:%02x:%02x:%02x", MAC2STR(mac));
         return;
     }
+#ifdef CONFIG_A3_VGA_PROBE
+    if (!camera) {
+        ESP_LOGE("video", "VGA-PROBE is for the camera board only. Display and radio disabled.");
+        return;
+    }
+    log_firmware("CAMERA");
+    camera_run();
+#else
     log_firmware(camera ? "CAMERA" : "DISPLAY");
     battery_init();
     radio_bus_init();
     if (camera) camera_run();
     else receiver_run();
+#endif
 }

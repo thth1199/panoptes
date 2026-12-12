@@ -1,11 +1,44 @@
 #include "radio_startup.h"
-#include "wire.h"
 
 sx128x_status_t radio_set_channel(const void *dev, unsigned mhz)
 {
     sx128x_status_t status = sx128x_set_standby(dev, SX128X_STANDBY_CFG_RC);
     if (status != SX128X_STATUS_OK) return status;
     return sx128x_set_rf_freq(dev, mhz * UINT32_C(1000000));
+}
+
+sx128x_status_t radio_get_irq(const void *dev, sx128x_irq_mask_t *irq)
+{
+    sx128x_status_t status = sx128x_get_irq_status(dev, irq);
+    // A floating MISO can claim simultaneous TX_DONE, RX_DONE and every error.
+    if (status == SX128X_STATUS_OK && *irq == UINT16_MAX) return SX128X_STATUS_ERROR;
+    return status;
+}
+
+sx128x_status_t radio_check_rx(const void *dev)
+{
+    sx128x_chip_status_t status;
+    sx128x_status_t result = sx128x_get_status(dev, &status);
+    if (result != SX128X_STATUS_OK) return result;
+    // A normal quiet channel still reports continuous RX. A stuck-low MISO
+    // or a chip that reset into standby also returns zero pending IRQs.
+    return status.chip_mode == SX128X_CHIP_MODE_RX ? SX128X_STATUS_OK : SX128X_STATUS_ERROR;
+}
+
+sx128x_status_t radio_fetch_packet(const void *dev, video_packet_t *p, bool *received)
+{
+    *received = false;
+    sx128x_irq_mask_t irq;
+    sx128x_status_t status = radio_get_irq(dev, &irq);
+    if (status != SX128X_STATUS_OK || !irq) return status;
+    status = sx128x_clear_irq_status(dev, irq);
+    if (status != SX128X_STATUS_OK || !(irq & SX128X_IRQ_RX_DONE) || (irq & SX128X_IRQ_CRC_ERROR)) return status;
+    sx128x_rx_buffer_status_t buf;
+    status = sx128x_get_rx_buffer_status(dev, &buf);
+    if (status != SX128X_STATUS_OK || buf.pld_len_in_bytes != sizeof(*p)) return status;
+    status = sx128x_read_buffer(dev, buf.buffer_start_pointer, (uint8_t *)p, sizeof(*p));
+    *received = status == SX128X_STATUS_OK;
+    return status;
 }
 
 // Each retry starts from a hardware reset. SPI3 and its device handle are registered once.

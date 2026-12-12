@@ -24,6 +24,10 @@ jobs:
           cc -std=c11 -Wall -Wextra -Werror tests/display_window_test.c -o /tmp/a3-window && /tmp/a3-window
           cc -std=c11 -Wall -Wextra -Werror tests/display_strips_test.c -o /tmp/a3-strips && /tmp/a3-strips
           cc -std=c11 -Wall -Wextra -Werror tests/camera_scene_test.c -o /tmp/a3-scene && /tmp/a3-scene
+          cc -std=c11 -Wall -Wextra -Werror tests/battery_sample_test.c -o /tmp/a3-battery && /tmp/a3-battery
+          cc -std=c11 -Wall -Wextra -Werror tests/display_glyph_test.c -o /tmp/a3-glyph && /tmp/a3-glyph
+          cc -std=c11 -Wall -Wextra -Werror tests/vga_jpeg_test.c -o /tmp/a3-vga-jpeg && /tmp/a3-vga-jpeg
+          cc -std=c11 -Wall -Wextra -Werror tests/a4_fec_test.c prototype/a4_fec.c -o /tmp/a4-fec && /tmp/a4-fec
           python3 -m unittest discover -s tests -p 'test_*.py'
 
   build:
@@ -33,7 +37,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: [FHSS, FIX-2475]
+        mode: [FHSS, FIX-2475, VGA-PROBE]
     env:
       RADIO_MODE: ${{ matrix.mode }}
       SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
@@ -44,7 +48,7 @@ jobs:
           ref: ${{ env.SOURCE_SHA }}
           persist-credentials: false
 
-      - name: Build both-board firmware
+      - name: Build A3 firmware
         shell: bash
         run: |
           test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
@@ -52,6 +56,9 @@ jobs:
           if [[ "$RADIO_MODE" == FIX-2475 ]]; then
             printf '%s\n' 'CONFIG_A3_FHSS=n' 'CONFIG_A3_FIXED_MHZ=2475' > sdkconfig.ci-fixed
             config="$config;sdkconfig.ci-fixed"
+          elif [[ "$RADIO_MODE" == VGA-PROBE ]]; then
+            printf '%s\n' 'CONFIG_A3_VGA_PROBE=y' 'CONFIG_A3_PROBE_QUALITY=26' > sdkconfig.ci-probe
+            config="$config;sdkconfig.ci-probe"
           fi
           docker run --rm -v "$PWD:/project" -w /project \
             -e IDF_GIT_SAFE_DIR=/project -e IDF_TARGET=esp32s3 -e SDKCONFIG_DEFAULTS="$config" \
@@ -60,12 +67,14 @@ jobs:
       - name: Check radio configuration and collect flash files
         shell: bash
         run: |
-          if [[ "$RADIO_MODE" == FHSS ]]; then
-            jq -e '.A3_FHSS == true' build/config/sdkconfig.json
+          if [[ "$RADIO_MODE" == VGA-PROBE ]]; then
+            jq -e '.A3_VGA_PROBE == true and .A3_PROBE_QUALITY == 26' build/config/sdkconfig.json
+          elif [[ "$RADIO_MODE" == FHSS ]]; then
+            jq -e '.A3_VGA_PROBE != true and .A3_FHSS == true' build/config/sdkconfig.json
           else
-            jq -e '.A3_FHSS == false and .A3_FIXED_MHZ == 2475' build/config/sdkconfig.json
+            jq -e '.A3_VGA_PROBE != true and .A3_FHSS == false and .A3_FIXED_MHZ == 2475' build/config/sdkconfig.json
           fi
-          mkdir -p package/firmware package/tools package/docs
+          mkdir -p package/firmware package/tools package/docs package/prototype package/evidence
           (
             cd build
             cp flash_args ../package/firmware/
@@ -74,10 +83,15 @@ jobs:
               cp "$image" "../package/firmware/$image"
             done
           )
-          cp tools/flash_pair.py tools/observe.py tools/summarize.py \
+          cp tools/flash_pair.py tools/observe.py tools/summarize.py tools/link_budget.py \
             tools/field_report.py tools/field_record.example.json tools/field_recovery.example.json package/tools/
-          cp '烧录两块板.cmd' QUICKSTART.md package/
-          cp docs/FINAL_PRODUCT.md package/docs/
+          if [[ "$RADIO_MODE" != VGA-PROBE ]]; then
+            cp '烧录两块板.cmd' package/
+          fi
+          cp QUICKSTART.md package/
+          cp prototype/a4_fec.c prototype/a4_fec.h package/prototype/
+          cp evidence/fhss-recovery.log evidence/fixed-2475MHz.log package/evidence/
+          cp docs/FINAL_PRODUCT.md docs/A4_REBUILD.md package/docs/
           elf_sha256=$(sha256sum build/a3_video.elf | cut -d ' ' -f 1)
           # ESP-IDF 5.5.5 calls elf2image with --elf-sha256-offset 0xb0 for apps.
           image_elf_sha256=$(od -An -v -tx1 -j 176 -N 32 package/firmware/a3_video.bin | tr -d '[:space:]')
@@ -92,6 +106,7 @@ jobs:
           { printf '%s\0' BUILD.txt; find firmware -type f -print0; } |
             sort -z | xargs -0 sha256sum > SHA256SUMS
           python3 -B tools/flash_pair.py --check-only
+          python3 -B tools/link_budget.py --jpeg-bytes 12500
           # Each untouched record is valid input with no measured results (exit 1).
           check_empty_record() {
             local status=0

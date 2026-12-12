@@ -4,7 +4,7 @@ COM17 的 OV2640 连续拍摄 320×240 JPEG。摄像头端通过 E28 发送，CO
 
 从 `main` 升级或现场复测，先看[与 main 的差异及操作速查](QUICKSTART.md)。
 
-准备装机、中检或决赛时，见[双端成品方案与逐项验收方法](docs/FINAL_PRODUCT.md)，涵盖基本项、六项扩展、制作顺序及三人交付。
+中期已经通过。决赛主线见 [A4 全量重做与验收计划](docs/A4_REBUILD.md)，包含双射频预算、VGA 选型、存储恢复与三人排期。A3 的接线、复测和回退见 [A3 装机与逐项验收](docs/FINAL_PRODUCT.md)。下文所述双板图传仍是 A3。
 
 ## 在这两块板上使用
 
@@ -66,15 +66,17 @@ idf.py -p COM17 flash
 - SX1281 工作在专用 GFSK 模式，原始空口速率 2 Mbit/s、标称接收带宽 2.4 MHz、发射功率设置 0 dBm。这是视频固件的调制方式。之前的 1 包/秒 LoRa 固件用于验证焊接和小包传输。[Semtech SX1281 器件资料](https://www.semtech.com/products/wireless-rf/lora-connect/sx1281)
 - 跳频模式 `FHSS` 每帧换一次频点，使用 2405～2480 MHz 间隔 5 MHz 的 16 个频点，以打乱顺序遍历。接收器用当前频点上实际推进组帧的分片计算下一频点。重复分片和已过期的帧尾会被忽略，失步后转到会合点监听，冷启动首选 2405 MHz。连续约 2 秒仍无有效分片会轮换候选频点，下次失锁优先沿用已奏效的会合点。对于曾监听超时的位置，接收端仍先留出监听时间。如果再次静默，按此前接收的帧间隔尝试后继位置，最多连续跨过两个。有效分片会清除对应标记，摄端换会话后重新学习。串口 `channels=0xffff` 表示本次开机以来在全部 16 个频点收到过有效包。
 - 如需定频，在「ESP-IDF: SDK Configuration Editor → A3 video link」关闭跳频，设置中心频率 2405～2480 MHz、步进 1 MHz，保存后重新烧录两块板。固定模式屏幕标注 `FIX`，默认 2475 MHz。两种模式的显示分辨率均为 1 MHz。天线、射频检测接口及频谱仪测量需要整机验证。
-- 每个无线包 248 字节，其中 228 字节承载 JPEG 数据。包中含协议版本、启动会话、帧号、帧长、分片序号和整帧 CRC32。无线芯片检查包 CRC。每帧附加一个异或校验分片，允许恢复一个丢失的数据分片。更严重的损失会跳过该帧，接收端继续等待下一张新画面。
+- 每个无线包 248 字节，其中 228 字节承载 JPEG 数据。包中含协议版本、启动会话、帧号、帧长、分片序号和整帧 CRC32。无线芯片检查包 CRC。同一份异或校验分片在定频发一次，在 FHSS 发两次，最多恢复一个丢失的数据分片。更严重的损失会跳过该帧，接收端继续等待下一张新画面。
 - 接收和显示使用独立任务及有界缓冲区。显示繁忙时取最新完整帧。屏端启动输出当前 DMA 路径。`full frame` 使用片内整帧缓冲；`two strips` 使用 PSRAM 画布与两块 10 KiB 片内缓冲，在传送上一条时准备下一条；片内空间不足时用 `one strip` 分条传送。
 - 摄像头申请两个各 64 KiB 的 PSRAM 采集缓冲，发送上限 32 KiB。八张成功发送帧的平均大小或平均发送工作耗时超出阈值时加强压缩；提高画质还要求整次采集与发送有时间余量。可读到的超限 JPEG 立即请求更强压缩。P95 统计驱动实际交付的帧。未完整进入采集缓冲的图像无法量出原始帧长。[锁定的相机驱动实现](https://github.com/espressif/esp32-camera/blob/b3f7fe802f41f17fd7a104d517c53f1f62c8414d/driver/cam_hal.c#L613-L628)
+
+- 运行中的 E28 指令失败、发射超时、异常全高 IRQ，或接收静默后检查到芯片退出 RX 时，先归还缓冲、放弃残帧，再重配本机 E28。正常无信号、普通 CRC 丢包不触发芯片复位。首次注册 SPI 总线失败仍是启动错误。LIVE 文字仅绘制白字和黑色描边，保留字间背景，断流首次清屏。
 
 ## 两端电量
 
 两端各使用一个 INA219，默认地址 `0x40`。J4 的 3V3、GND、SDA（GPIO21）、SCL（GPIO47）分别接模块同名引脚。电量取自电芯侧的实际电压，按单节锂离子电池电压曲线估算；并联单节架构使用同一电压曲线。装机后用万用表对数，并按带载放电结果校准 `main/battery.c`。
 
-未探测到模块、读取失败或电压超出单节电芯范围时屏幕显示 `--`，串口读数记为 0。J4 总线初始化成功后，模块首次未响应或运行中掉线，都会在后续采样时重新探测。仅用 USB 运行时视频照常工作。电源与保护接线按 A3 随板资料《05_两端电源采购与接线》核对。
+独立任务每秒采样，摄像和屏幕只读取缓存。样本达到 2 s 未更新、未探测到模块、读取失败或电压超出单节电芯范围时屏幕显示 `--`，串口读数记为 0。J4 总线初始化成功后，模块首次未响应或运行中掉线，都会在后续采样时重新探测。仅用 USB 运行时视频照常工作。电源与保护接线按 A3 随板资料《05_两端电源采购与接线》核对。
 
 ## 按赛题进行验收
 
@@ -101,6 +103,8 @@ python tools/observe.py --replay evidence/fhss-recovery.log
 
 ### 测量不同场景的 JPEG 大小
 
+以下针对 **A3 QVGA 实时固件**。要测原生 VGA，按[速查末节](QUICKSTART.md)用 VGA-PROBE 包单独烧摄端。该诊断模式禁用射频，只采样。用 `python tools/link_budget.py --scene-log 日志路径` 可逐窗比较帧长对链路预算的影响。
+
 将镜头对准要测的场景，在两端串口空闲时运行以下命令。相机确认后采集约 60 秒。静态画面、有人走动、纹理丰富或快速变化的画面各做一次，用不同文件名保存，便于对照。
 
 ```sh
@@ -123,8 +127,14 @@ python tools/summarize.py scene-static.log
 在带 C11 编译器和 Python 3 的 macOS/Linux 主机上，可在项目根目录运行以下回归测试。
 
 ```sh
-cc -std=c11 -Wall -Wextra -Werror main/wire.c tests/wire_test.c -o /tmp/a3-wire-test && /tmp/a3-wire-test
-cc -std=c11 -Wall -Wextra -Werror tests/display_window_test.c -o /tmp/a3-window-test && /tmp/a3-window-test
-cc -std=c11 -Wall -Wextra -Werror tests/camera_scene_test.c -o /tmp/a3-scene-test && /tmp/a3-scene-test
+cc -std=c11 -Wall -Wextra -Werror main/wire.c tests/wire_test.c -o /tmp/a3-wire && /tmp/a3-wire
+cc -std=c11 -Wall -Wextra -Werror -Imain/semtech main/radio_startup.c main/semtech/sx128x.c tests/radio_startup_test.c -o /tmp/a3-radio && /tmp/a3-radio
+cc -std=c11 -Wall -Wextra -Werror tests/display_window_test.c -o /tmp/a3-window && /tmp/a3-window
+cc -std=c11 -Wall -Wextra -Werror tests/display_strips_test.c -o /tmp/a3-strips && /tmp/a3-strips
+cc -std=c11 -Wall -Wextra -Werror tests/camera_scene_test.c -o /tmp/a3-scene && /tmp/a3-scene
+cc -std=c11 -Wall -Wextra -Werror tests/battery_sample_test.c -o /tmp/a3-battery && /tmp/a3-battery
+cc -std=c11 -Wall -Wextra -Werror tests/display_glyph_test.c -o /tmp/a3-glyph && /tmp/a3-glyph
+cc -std=c11 -Wall -Wextra -Werror tests/vga_jpeg_test.c -o /tmp/a3-vga-jpeg && /tmp/a3-vga-jpeg
+cc -std=c11 -Wall -Wextra -Werror tests/a4_fec_test.c prototype/a4_fec.c -o /tmp/a4-fec && /tmp/a4-fec
 python3 -m unittest discover -s tests -p 'test_*.py'
 ```

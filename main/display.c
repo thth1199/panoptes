@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "video.h"
+#include "display_glyph.h"
 #include "display_strips.h"
 
 #include "driver/spi_master.h"
@@ -104,7 +105,6 @@ static const uint8_t digits[][5] = {
 };
 static void text_line(int y, const char *str)
 {
-    memset(pixels + y * LCD_ROW_BYTES, 0, TEXT_ROWS * LCD_ROW_BYTES);
     for (int x = 2; *str && x + 5 < VIDEO_W; x += 7, str++) {
         uint8_t symbol[5] = {0};
         const uint8_t *glyph = symbol;
@@ -113,10 +113,7 @@ static void text_line(int y, const char *str)
         else if (*str == '-') memset(symbol, 8, 5);
         else if (*str == '.') symbol[2] = 64;
         else if (*str == '%') { symbol[0]=99; symbol[1]=19; symbol[2]=8; symbol[3]=100; symbol[4]=99; }
-        for (int col = 0; col < 5; col++)
-            for (int row = 0; row < 7; row++)
-                if (glyph[col] & (1 << row))
-                    memset(pixels + (y + row + 2)*LCD_ROW_BYTES + (x+col)*2, 255, 2);
+        display_draw_glyph(pixels, LCD_WIDTH, LCD_HEIGHT, x, y + 2, glyph);
     }
 }
 
@@ -179,7 +176,9 @@ void display_paint(screen_state_t state, unsigned fps10, uint16_t tx_mv, uint16_
     char txt[62], tx[8], rx[8];
     battery_label(tx, tx_mv);
     battery_label(rx, rx_mv);
-    if (!live && !wait_on_panel) memset(pixels, 0, FRAME_BYTES);
+    // Preserve the decoded image behind LIVE text. On entering WAIT erase the
+    // entire picture, then clear both status lines on every subsequent update.
+    if (!live) memset(pixels, 0, rows * LCD_ROW_BYTES);
 #ifdef CONFIG_A3_FHSS
     const char *mode = "FHSS";
 #else

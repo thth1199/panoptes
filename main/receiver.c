@@ -27,6 +27,14 @@ static void update_channel(unsigned mhz)
     portEXIT_CRITICAL(&stats_lock);
 }
 
+static unsigned discard_pending_picture(void)
+{
+    picture_t old;
+    if (!xQueueReceive(images, &old, 0)) return 0;
+    xQueueSend(free_frames, &old.jpeg, portMAX_DELAY);
+    return 1;
+}
+
 static void lcd_task(void *arg)
 {
     display_init();
@@ -56,6 +64,7 @@ static void lcd_task(void *arg)
             bool decoded = verified && display_decode(&p);
             xQueueSend(free_frames, &p.jpeg, portMAX_DELAY);
             if (decoded) {
+                rx_mv = battery_read_mv();
                 times.paint_start_us = esp_timer_get_time();
                 display_paint(SCREEN_LIVE, fps10, p.tx_mv, rx_mv, p.rssi, p.mhz, drawn + 1);
                 times.displayed_us = esp_timer_get_time();
@@ -79,10 +88,11 @@ static void lcd_task(void *arg)
         portEXIT_CRITICAL(&stats_lock);
         bool report_due = now-report >= 1000000;
         if (report_due) rx_mv = battery_read_mv();
-        bool lost_video = state == SCREEN_LIVE && now-last_draw >= 350000;
-        bool started_listening = state == SCREEN_WAIT_RADIO && mhz != 0;
-        if (lost_video || started_listening || (report_due && state != SCREEN_LIVE)) {
-            state = mhz ? SCREEN_WAIT_VIDEO : SCREEN_WAIT_RADIO;
+        bool lost_video = state == SCREEN_LIVE && (!mhz || now-last_draw >= 350000);
+        screen_state_t waiting = mhz ? SCREEN_WAIT_VIDEO : SCREEN_WAIT_RADIO;
+        if (lost_video || (state != SCREEN_LIVE && (state != waiting || report_due))) {
+            state = waiting;
+            if (!report_due) rx_mv = battery_read_mv();
             display_paint(state, 0, 0, rx_mv, 0, mhz, drawn);
             if (lost_video) ESP_LOGW("screen", "WAIT no fresh frame");
         }
@@ -135,6 +145,7 @@ void receiver_run(void)
     assembly_t frame = {0};
     xQueueReceive(free_frames, &frame.jpeg, portMAX_DELAY);
     int64_t last_yield = esp_timer_get_time(), last_rx = 0, first_fragment_us = 0;
+    int64_t next_probe = last_yield + 1000000;
     int frame_rssi = 0;
 #ifdef CONFIG_A3_FHSS
     fhss_rx_t hopping = {0};
@@ -142,7 +153,13 @@ void receiver_run(void)
     for (;;) {
         video_packet_t p;
         int64_t now = esp_timer_get_time();
-        bool received = radio_read(&p);
+        unsigned queue_dropped = 0;
+        bool received;
+        if (!radio_read(&p, &received)) goto radio_fault;
+        if (received || now >= next_probe) {
+            if (!received && !radio_listening()) goto radio_fault;
+            next_probe = now + 1000000;
+        }
 #ifdef CONFIG_A3_FHSS
         received = received && mhz == radio_channel(p.frame_id);
 #endif
@@ -152,19 +169,17 @@ void receiver_run(void)
             result = assemble_fragment(&frame, &p);
             if (new_frame && result != FRAGMENT_IGNORED) {
                 first_fragment_us = now;
-                frame_rssi = radio_packet_rssi();
+                if (!radio_packet_rssi(&frame_rssi)) {
+                    if (result == FRAME_READY) queue_dropped++;
+                    goto radio_fault;
+                }
             }
         }
         // Duplicates and stale parity must not delay rendezvous or retune the receiver.
         if (result != FRAGMENT_IGNORED) last_rx = now;
-        unsigned queue_dropped = 0;
         if (result == FRAME_READY) {
             int64_t assembled_us = esp_timer_get_time();
-            picture_t old;
-            if (xQueueReceive(images, &old, 0)) {
-                xQueueSend(free_frames, &old.jpeg, portMAX_DELAY);
-                queue_dropped++;
-            }
+            queue_dropped += discard_pending_picture();
             uint8_t *next;
             if (xQueueReceive(free_frames, &next, 0)) {
                 picture_t ready = {.jpeg = frame.jpeg, .length = frame.length, .tx_mv = p.battery_mv,
@@ -181,6 +196,7 @@ void receiver_run(void)
             link_stats.counts.assembly = frame.counts;
             link_stats.counts.queue_dropped += queue_dropped;
             portEXIT_CRITICAL(&stats_lock);
+            queue_dropped = 0;
         }
 #ifdef CONFIG_A3_FHSS
         unsigned target;
@@ -190,9 +206,8 @@ void receiver_run(void)
             target = fhss_on_silence(&hopping, mhz, now, now - last_rx);
         }
         if (target != mhz) {
+            if (!radio_tune(target) || !radio_listen()) goto radio_fault;
             mhz = target;
-            radio_tune(mhz);
-            radio_listen();
             update_channel(mhz);
         }
 #endif
@@ -200,5 +215,29 @@ void receiver_run(void)
             vTaskDelay(1);
             last_yield = now;
         } else esp_rom_delay_us(45);
+        continue;
+
+radio_fault:
+        // Retain the session and frame ID so a late tail cannot finish an
+        // interrupted assembly. The next newer frame resets seen[] and parity.
+        if (frame.active && !frame.complete) {
+            frame.counts.partial_abandoned++;
+            frame.complete = true;
+        }
+        queue_dropped += discard_pending_picture();
+        portENTER_CRITICAL(&stats_lock);
+        link_stats.mhz = 0;
+        link_stats.counts.assembly = frame.counts;
+        link_stats.counts.queue_dropped += queue_dropped;
+        portEXIT_CRITICAL(&stats_lock);
+        radio_recover(true);
+        mhz = radio_channel(0);
+        update_channel(mhz);
+#ifdef CONFIG_A3_FHSS
+        hopping = (fhss_rx_t){0};
+#endif
+        last_rx = 0;
+        last_yield = esp_timer_get_time();
+        next_probe = last_yield + 1000000;
     }
 }

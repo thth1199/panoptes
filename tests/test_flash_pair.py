@@ -51,6 +51,32 @@ class FirmwarePackageTests(unittest.TestCase):
             flash_pair.main([])
         run.assert_not_called()
 
+    def test_probe_must_be_explicit_and_only_writes_camera(self):
+        self.new_package()
+        with patch.object(flash_pair, "invoke") as run, redirect_stderr(io.StringIO()), redirect_stdout(io.StringIO()):
+            with self.assertRaises(SystemExit):
+                flash_pair.main(["--probe"])
+            self.build.write_text(self.build.read_text().replace("FHSS", "VGA-PROBE"))
+            self.write_manifest()
+            flash_pair.main(["--check-only"])
+            with self.assertRaises(SystemExit):
+                flash_pair.main([])
+            run.assert_not_called()
+            run.return_value = SCREEN
+            with self.assertRaisesRegex(SystemExit, "expected"):
+                flash_pair.main(["--probe"])
+            run.assert_called_once_with("COM17", "read_mac", capture=True)
+            run.reset_mock()
+            run.side_effect = [CAMERA, ""]
+            flash_pair.main(["--probe", "--camera-port", "COM8"])
+            self.assertEqual(run.call_args_list, [call("COM8", "read_mac", capture=True), call("COM8", *WRITE)])
+
+    def test_duplicate_mode_rejected(self):
+        self.new_package()
+        self.build.write_text(self.build.read_text() + "mode=VGA-PROBE\n")
+        self.write_manifest()
+        self.assert_rejected_before_serial("invalid firmware mode")
+
     def test_check_only_verifies_all_files_without_serial(self):
         self.new_package()
         with patch.object(flash_pair, "invoke") as run, redirect_stdout(io.StringIO()) as result:

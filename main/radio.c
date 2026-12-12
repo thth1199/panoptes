@@ -9,7 +9,12 @@
 #include "freertos/task.h"
 
 static spi_device_handle_t dev;
-#define RADIO(call) ESP_ERROR_CHECK((call) == SX128X_STATUS_OK ? ESP_OK : ESP_FAIL)
+#define RADIO(call) do { \
+    if ((call) != SX128X_STATUS_OK) { \
+        ESP_LOGW("radio", "E28 runtime failure at %s", #call); \
+        return false; \
+    } \
+} while (0)
 
 unsigned radio_channel(uint32_t id)
 {
@@ -21,9 +26,10 @@ unsigned radio_channel(uint32_t id)
 #endif
 }
 
-void radio_tune(unsigned mhz)
+bool radio_tune(unsigned mhz)
 {
     RADIO(radio_set_channel(&dev, mhz));
+    return true;
 }
 
 void radio_bus_init(void)
@@ -51,10 +57,24 @@ void radio_init(bool listen)
     }
 }
 
-void radio_listen(void)
+void radio_recover(bool listen)
+{
+    // Limit retries even if setup succeeds but the first runtime command fails.
+    delay_ms(250);
+    radio_init(listen);
+}
+
+bool radio_listen(void)
 {
     RADIO(sx128x_clear_irq_status(&dev, SX128X_IRQ_ALL));
     RADIO(sx128x_set_rx(&dev, SX128X_TICK_SIZE_1000_US, UINT16_MAX));
+    return true;
+}
+
+bool radio_listening(void)
+{
+    RADIO(radio_check_rx(&dev));
+    return true;
 }
 
 bool radio_send(const video_packet_t *p)
@@ -66,30 +86,25 @@ bool radio_send(const video_packet_t *p)
     sx128x_irq_mask_t irq = 0;
     do {
         esp_rom_delay_us(60);
-        RADIO(sx128x_get_irq_status(&dev, &irq));
+        RADIO(radio_get_irq(&dev, &irq));
         if (irq & SX128X_IRQ_TX_DONE) return true;
     } while (!(irq & SX128X_IRQ_TIMEOUT) && esp_timer_get_time() < end);
+    ESP_LOGW("radio", "E28 TX timeout");
     RADIO(sx128x_set_standby(&dev, SX128X_STANDBY_CFG_RC));
     return false;
 }
 
-bool radio_read(video_packet_t *p)
+bool radio_read(video_packet_t *p, bool *received)
 {
-    sx128x_irq_mask_t irq;
-    RADIO(sx128x_get_irq_status(&dev, &irq));
-    if (!irq) return false;
-    RADIO(sx128x_clear_irq_status(&dev, irq));
-    if (!(irq & SX128X_IRQ_RX_DONE) || (irq & SX128X_IRQ_CRC_ERROR)) return false;
-    sx128x_rx_buffer_status_t buf;
-    RADIO(sx128x_get_rx_buffer_status(&dev, &buf));
-    if (buf.pld_len_in_bytes != sizeof(*p)) return false;
-    RADIO(sx128x_read_buffer(&dev, buf.buffer_start_pointer, (uint8_t *)p, sizeof(*p)));
-    return valid_packet(p);
+    RADIO(radio_fetch_packet(&dev, p, received));
+    *received = *received && valid_packet(p);
+    return true;
 }
 
-int radio_packet_rssi(void)
+bool radio_packet_rssi(int *rssi)
 {
     sx128x_pkt_status_gfsk_t status;
     RADIO(sx128x_get_gfsk_pkt_status(&dev, &status));
-    return status.rssi;
+    *rssi = status.rssi;
+    return true;
 }

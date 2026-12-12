@@ -9,12 +9,16 @@ int battery_percent(uint16_t mv);
 
 void radio_bus_init(void);
 void radio_init(bool listen);
+void radio_recover(bool listen);
 unsigned radio_channel(uint32_t frame_id);
-void radio_tune(unsigned mhz);
-void radio_listen(void);
+// Runtime calls return false on a device fault. An empty RX poll succeeds
+// with *received=false and never requests reconfiguration.
+bool radio_tune(unsigned mhz);
+bool radio_listen(void);
+bool radio_listening(void);
 bool radio_send(const video_packet_t *p);
-bool radio_read(video_packet_t *p);
-int radio_packet_rssi(void);
+bool radio_read(video_packet_t *p, bool *received);
+bool radio_packet_rssi(int *rssi);
 
 void camera_run(void);
 void receiver_run(void);

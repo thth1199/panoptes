@@ -1,4 +1,15 @@
 menu "A3 video link"
+config A3_VGA_PROBE
+    bool "Camera-only VGA JPEG size probe (no radio or display)"
+    default n
+    help
+        Sample the camera at a fixed JPEG quality and report each 60 s window.
+        This diagnostic image cannot stream video.
+config A3_PROBE_QUALITY
+    int "VGA probe JPEG quality (lower values mean less compression)"
+    range 20 42
+    default 26
+    depends on A3_VGA_PROBE
 config A3_FHSS
     bool "Hop frequency after each frame (16 frequencies)"
     default n

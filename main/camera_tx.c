@@ -2,6 +2,7 @@
 #include "board_pins.h"
 #include "camera_quality.h"
 #include "camera_scene.h"
+#include "camera_vga_probe.h"
 #include "esp_camera.h"
 #include "esp_random.h"
 #include "driver/uart.h"
@@ -28,6 +29,9 @@ static const camera_config_t camera = {
 
 static bool send_frame(camera_fb_t *fb, uint32_t session, uint32_t id, uint16_t mv)
 {
+#ifdef CONFIG_A3_FHSS
+    if (!radio_tune(radio_channel(id))) return false;
+#endif
     video_packet_t p = {.session = session, .frame_id = id, .crc32 = esp_rom_crc32_le(0, fb->buf, fb->len),
         .jpeg_len = fb->len, .battery_mv = mv, .magic = VIDEO_MAGIC, .version = VIDEO_VERSION};
     uint8_t parity[CHUNK] = {0};
@@ -53,6 +57,10 @@ static bool send_frame(camera_fb_t *fb, uint32_t session, uint32_t id, uint16_t 
 
 void camera_run(void)
 {
+#ifdef CONFIG_A3_VGA_PROBE
+    camera_vga_probe(&camera);
+    return;
+#endif
     radio_init(false);
     // esp32-camera 2.1.9 releases its SCCB and camera resources after a failed
     // probe. Missing sensors and sensors without JPEG share this return code.
@@ -70,7 +78,6 @@ void camera_run(void)
     int64_t pause_until = 0;
     int quality = camera.jpeg_quality;
     camera_quality_window_t quality_window = {0};
-    uint16_t mv = battery_read_mv();
     int64_t report = esp_timer_get_time(), last_sent_id = -1;
     unsigned sent = 0, dropped = 0, last_length = 0;
     unsigned report_sent = 0, report_bytes = 0;
@@ -107,14 +114,11 @@ void camera_run(void)
                     len >= 4 && fb->buf[0] == 0xff && fb->buf[1] == 0xd8;
         int64_t scene_duration = scene_start >= 0 ? capture_end - scene_start : -1;
         int64_t tx_us = 0;
-        bool transmitted = false;
+        bool transmitted = false, radio_fault = false;
         if (jpeg && len <= MAX_JPEG) {
             if (!pause_until) {
                 int64_t tx_start = esp_timer_get_time();
-#ifdef CONFIG_A3_FHSS
-                radio_tune(radio_channel(id));
-#endif
-                transmitted = send_frame(fb, session, id, mv);
+                transmitted = send_frame(fb, session, id, battery_read_mv());
                 tx_us = esp_timer_get_time() - tx_start;
                 tx_attempts++;
                 tx_work_us += tx_us;
@@ -123,7 +127,10 @@ void camera_run(void)
                     last_length = (unsigned)len;
                     sent++;
                     report_bytes += last_length;
-                } else dropped++;
+                } else {
+                    dropped++;
+                    radio_fault = true;
+                }
             }
             id++;
         } else dropped++;
@@ -146,7 +153,7 @@ void camera_run(void)
             }
         }
         if (now - report >= 1000000) {
-            mv = battery_read_mv();
+            uint16_t mv = battery_read_mv();
             ESP_LOGI("camera", "TX frame=%" PRId64 " jpeg=%u bytes sent=%u dropped=%u Q=%d work=%dms battery=%umV"
                      " next=%" PRIu32 " interval_ms=%lld sent_delta=%u jpeg_bytes=%u"
                      " capture_calls=%u capture_wait_us=%" PRId64 " tx_attempts=%u tx_work_us=%" PRId64,
@@ -161,6 +168,8 @@ void camera_run(void)
             tx_attempts = 0;
             tx_work_us = 0;
         }
+        // The camera owns the buffer again and the interrupted frame ID is retired.
+        if (radio_fault) radio_recover(false);
         int wait_ms = (int)((66667 - (esp_timer_get_time() - start)) / 1000);
         vTaskDelay(pdMS_TO_TICKS(wait_ms > 1 ? wait_ms : 1));
     }
