@@ -1,0 +1,312 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1680" height="1188" viewBox="0 0 1680 1188" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif"><title>Panoptes A4 · 接收子板与触摸屏线束</title>
+<rect x="0" y="0" width="1680" height="1188" rx="0" fill="white" stroke="none" stroke-width="1.5"/>
+<rect x="0" y="0" width="1680" height="116" rx="0" fill="#112D45" stroke="none" stroke-width="1.5"/>
+<rect x="0" y="0" width="13" height="116" rx="0" fill="#11AD99" stroke="none" stroke-width="1.5"/>
+<text x="48" y="52.9" fill="white" font-size="34" font-weight="700" text-anchor="start">05   /   接收子板与触摸屏线束</text>
+<text x="50" y="93.7" fill="#C4DDE9" font-size="19" font-weight="400" text-anchor="start">匹配 ESP32-P4-Function-EV-Board v1.4 与 EK79007 7 英寸 1024 × 600 屏。接收子板、主板和屏转接板各自独立编号。</text>
+<text x="1630" y="48.8" fill="white" font-size="25" font-weight="700" text-anchor="end">PANOPTES   /   A4</text>
+<text x="1630" y="92.3" fill="#71E1CA" font-size="18" font-weight="700" text-anchor="end">RX   /   DISPLAY     ·     R01</text>
+<path d="M48 1127L1632 1127" stroke="#C4D4DE" stroke-width="2" fill="none"/>
+<text x="48" y="1163.0" fill="#4B6378" font-size="17" font-weight="400" text-anchor="start">成电杯  B    /    2026.12.12     ·     评审稿    /    封装、功耗与上板验证待完成</text>
+<text x="1632" y="1163.0" fill="#4B6378" font-size="17" font-weight="400" text-anchor="end">同板同名网络相连    ·    NC 留空    ·    TX 与 RX 电气隔离             05   /   06</text>
+<rect x="48" y="145" width="761" height="45" rx="3" fill="#F1F6F9" stroke="none" stroke-width="1.5"/>
+<rect x="48" y="145" width="6" height="45" rx="1" fill="#245489" stroke="none" stroke-width="1.5"/>
+<text x="68" y="174.3" fill="#245489" font-size="21" font-weight="700" text-anchor="start">RX J1    /    2 × 20 排针，按主板针号对插</text>
+<rect x="245" y="215" width="366" height="748" rx="4" fill="#F7FAFC" stroke="#245489" stroke-width="2"/>
+<rect x="245" y="215" width="366" height="51" rx="3" fill="#112D45" stroke="none" stroke-width="1.5"/>
+<text x="428" y="247.0" fill="white" font-size="20" font-weight="700" text-anchor="middle">RX J1   /   P4-EV v1.4</text>
+<text x="257" y="291.6" fill="#4B6378" font-size="16" font-weight="500" text-anchor="start">1</text>
+<text x="298" y="292.3" fill="#153651" font-size="18" font-weight="600" text-anchor="start">3V3</text>
+<path d="M245 286L205 286" stroke="#177F82" stroke-width="2.4" fill="none"/>
+<circle cx="205" cy="286" r="3" fill="#177F82"/>
+<text x="193" y="292.3" fill="#A63F27" font-size="18" font-weight="700" text-anchor="end">V3V3</text>
+<text x="257" y="325.6" fill="#4B6378" font-size="16" font-weight="500" text-anchor="start">3</text>
+<text x="298" y="326.3" fill="#153651" font-size="18" font-weight="600" text-anchor="start">IO7</text>
+<path d="M245 320L205 320" stroke="#177F82" stroke-width="2.4" fill="none"/>
+<circle cx="205" cy="320" r="3" fill="#177F82"/>
+<text x="193" y="326.3" fill="#00776F" font-size="18" font-weight="700" text-anchor="end">SDA</text>
+<text x="257" y="359.6" fill="#4B6378" font-size="16" font-weight="500" text-anchor="start">5</text>
+<text x="298" y="360.3" fill="#153651" font-size="18" font-weight="600" text-anchor="start">IO8</text>
+<path d="M245 354L205 354" stroke="#177F82" stroke-width="2.4" fill="none"/>
+<circle cx="205" cy="354" r="3" fill="#177F82"/>
+<text x="193" y="360.3" fill="#00776F" font-size="18" font-weight="700" text-anchor="end">SCL</text>
+<text x="257" y="393.6" fill="#4B6378" font-size="16" font-weight="500" text-anchor="start">7</text>
+<text x="298" y="394.3" fill="#153651" font-size="18" font-weight="600" text-anchor="start">IO23</text>
+<path d="M245 388L205 388" stroke="#177F82" stroke-width="2.4" fill="none"/>
+<circle cx="205" cy="388" r="3" fill="#177F82"/>
+<text x="193" y="394.3" fill="#00776F" font-size="18" font-weight="700" text-anchor="end">IRQ_A</text>
+<text x="257" y="427.6" fill="#4B6378" font-size="16" font-weight="500" text-anchor="start">9</text>
+<text x="298" y="428.3" fill="#153651" font-size="18" font-weight="600" text-anchor="start">GND</text>
+<path d="M245 422L205 422" stroke="#177F82" stroke-width="2.4" fill="none"/>
+<circle cx="205" cy="422" r="3" fill="#177F82"/>
+<text x="193" y="428.3" fill="#4B6378" font-size="18" font-weight="700" text-anchor="end">GND</text>
+<text x="257" y="461.6" fill="#4B6378" font-size="16" font-weight="500" text-anchor="start">11</text>
+<text x="298" y="462.3" fill="#153651" font-size="18" font-weight="600" text-anchor="start">IO21</text>
+<path d="M245 456L205 456" stroke="#177F82" stroke-width="2.4" fill="none"/>
+<circle cx="205" cy="456" r="3" fill="#177F82"/>
+<text x="193" y="462.3" fill="#00776F" font-size="18" font-weight="700" text-anchor="end">BUSY_A</text>
+<text x="257" y="495.6" fill="#4B6378" font-size="16" font-weight="500" text-anchor="start">13</text>
+<text x="298" y="496.3" fill="#153651" font-size="18" font-weight="600" text-anchor="start">IO20</text>
+<path d="M245 490L205 490" stroke="#177F82" stroke-width="2.4" fill="none"/>
+<circle cx="205" cy="490" r="3" fill="#177F82"/>
+<text x="193" y="496.3" fill="#00776F" font-size="18" font-weight="700" text-anchor="end">IRQ_B</text>
+<text x="257" y="529.6" fill="#4B6378" font-size="16" font-weight="500" text-anchor="start">15</text>
+<text x="298" y="530.3" fill="#153651" font-size="18" font-weight="600" text-anchor="start">IO6</text>
+<path d="M245 524L205 524" stroke="#177F82" stroke-width="2.4" fill="none"/>
+<circle cx="205" cy="524" r="3" fill="#177F82"/>
+<text x="193" y="530.3" fill="#00776F" font-size="18" font-weight="700" text-anchor="end">CS_B</text>
+<text x="257" y="563.6" fill="#4B6378" font-size="16" font-weight="500" text-anchor="start">17</text>
+<text x="298" y="564.3" fill="#153651" font-size="18" font-weight="600" text-anchor="start">3V3</text>
+<path d="M245 558L205 558" stroke="#177F82" stroke-width="2.4" fill="none"/>
+<circle cx="205" cy="558" r="3" fill="#177F82"/>
+<text x="193" y="564.3" fill="#A63F27" font-size="18" font-weight="700" text-anchor="end">V3V3</text>
+<text x="257" y="597.6" fill="#4B6378" font-size="16" font-weight="500" text-anchor="start">19</text>
+<text x="298" y="598.3" fill="#153651" font-size="18" font-weight="600" text-anchor="start">IO3</text>
+<path d="M245 592L205 592" stroke="#177F82" stroke-width="2.4" fill="none"/>
+<circle cx="205" cy="592" r="3" fill="#177F82"/>
+<text x="193" y="598.3" fill="#00776F" font-size="18" font-weight="700" text-anchor="end">MOSI</text>
+<text x="257" y="631.6" fill="#4B6378" font-size="16" font-weight="500" text-anchor="start">21</text>
+<text x="298" y="632.3" fill="#153651" font-size="18" font-weight="600" text-anchor="start">IO2</text>
+<path d="M245 626L205 626" stroke="#177F82" stroke-width="2.4" fill="none"/>
+<circle cx="205" cy="626" r="3" fill="#177F82"/>
+<text x="193" y="632.3" fill="#00776F" font-size="18" font-weight="700" text-anchor="end">MISO</text>
+<text x="257" y="665.6" fill="#4B6378" font-size="16" font-weight="500" text-anchor="start">23</text>
+<text x="298" y="666.3" fill="#153651" font-size="18" font-weight="600" text-anchor="start">NC0</text>
+<path d="M245 660L205 660" stroke="#718697" stroke-width="2.4" fill="none"/>
+<path d="M200 655L210 665" stroke="#718697" stroke-width="1.8" fill="none"/>
+<path d="M200 665L210 655" stroke="#718697" stroke-width="1.8" fill="none"/>
+<text x="193" y="666.3" fill="#718697" font-size="18" font-weight="700" text-anchor="end">NC</text>
+<text x="257" y="699.6" fill="#4B6378" font-size="16" font-weight="500" text-anchor="start">25</text>
+<text x="298" y="700.3" fill="#153651" font-size="18" font-weight="600" text-anchor="start">GND</text>
+<path d="M245 694L205 694" stroke="#177F82" stroke-width="2.4" fill="none"/>
+<circle cx="205" cy="694" r="3" fill="#177F82"/>
+<text x="193" y="700.3" fill="#4B6378" font-size="18" font-weight="700" text-anchor="end">GND</text>
+<text x="257" y="733.6" fill="#4B6378" font-size="16" font-weight="500" text-anchor="start">27</text>
+<text x="298" y="734.3" fill="#153651" font-size="18" font-weight="600" text-anchor="start">IO24</text>
+<path d="M245 728L205 728" stroke="#718697" stroke-width="2.4" fill="none"/>
+<path d="M200 723L210 733" stroke="#718697" stroke-width="1.8" fill="none"/>
+<path d="M200 733L210 723" stroke="#718697" stroke-width="1.8" fill="none"/>
+<text x="193" y="734.3" fill="#718697" font-size="18" font-weight="700" text-anchor="end">NC</text>
+<text x="257" y="767.6" fill="#4B6378" font-size="16" font-weight="500" text-anchor="start">29</text>
+<text x="298" y="768.3" fill="#153651" font-size="18" font-weight="600" text-anchor="start">IO33</text>
+<path d="M245 762L205 762" stroke="#718697" stroke-width="2.4" fill="none"/>
+<path d="M200 757L210 767" stroke="#718697" stroke-width="1.8" fill="none"/>
+<path d="M200 767L210 757" stroke="#718697" stroke-width="1.8" fill="none"/>
+<text x="193" y="768.3" fill="#718697" font-size="18" font-weight="700" text-anchor="end">NC</text>
+<text x="257" y="801.6" fill="#4B6378" font-size="16" font-weight="500" text-anchor="start">31</text>
+<text x="298" y="802.3" fill="#153651" font-size="18" font-weight="600" text-anchor="start">IO26</text>
+<path d="M245 796L205 796" stroke="#177F82" stroke-width="2.4" fill="none"/>
+<circle cx="205" cy="796" r="3" fill="#177F82"/>
+<text x="193" y="802.3" fill="#00776F" font-size="18" font-weight="700" text-anchor="end">LCD_PWM</text>
+<text x="257" y="835.6" fill="#4B6378" font-size="16" font-weight="500" text-anchor="start">33</text>
+<text x="298" y="836.3" fill="#153651" font-size="18" font-weight="600" text-anchor="start">IO48</text>
+<path d="M245 830L205 830" stroke="#718697" stroke-width="2.4" fill="none"/>
+<path d="M200 825L210 835" stroke="#718697" stroke-width="1.8" fill="none"/>
+<path d="M200 835L210 825" stroke="#718697" stroke-width="1.8" fill="none"/>
+<text x="193" y="836.3" fill="#718697" font-size="18" font-weight="700" text-anchor="end">NC</text>
+<text x="257" y="869.6" fill="#4B6378" font-size="16" font-weight="500" text-anchor="start">35</text>
+<text x="298" y="870.3" fill="#153651" font-size="18" font-weight="600" text-anchor="start">IO53</text>
+<path d="M245 864L205 864" stroke="#718697" stroke-width="2.4" fill="none"/>
+<path d="M200 859L210 869" stroke="#718697" stroke-width="1.8" fill="none"/>
+<path d="M200 869L210 859" stroke="#718697" stroke-width="1.8" fill="none"/>
+<text x="193" y="870.3" fill="#718697" font-size="18" font-weight="700" text-anchor="end">NC</text>
+<text x="257" y="903.6" fill="#4B6378" font-size="16" font-weight="500" text-anchor="start">37</text>
+<text x="298" y="904.3" fill="#153651" font-size="18" font-weight="600" text-anchor="start">IO47</text>
+<path d="M245 898L205 898" stroke="#718697" stroke-width="2.4" fill="none"/>
+<path d="M200 893L210 903" stroke="#718697" stroke-width="1.8" fill="none"/>
+<path d="M200 903L210 893" stroke="#718697" stroke-width="1.8" fill="none"/>
+<text x="193" y="904.3" fill="#718697" font-size="18" font-weight="700" text-anchor="end">NC</text>
+<text x="257" y="937.6" fill="#4B6378" font-size="16" font-weight="500" text-anchor="start">39</text>
+<text x="298" y="938.3" fill="#153651" font-size="18" font-weight="600" text-anchor="start">GND</text>
+<path d="M245 932L205 932" stroke="#177F82" stroke-width="2.4" fill="none"/>
+<circle cx="205" cy="932" r="3" fill="#177F82"/>
+<text x="193" y="938.3" fill="#4B6378" font-size="18" font-weight="700" text-anchor="end">GND</text>
+<text x="599" y="291.6" fill="#4B6378" font-size="16" font-weight="500" text-anchor="end">2</text>
+<text x="558" y="292.3" fill="#153651" font-size="18" font-weight="600" text-anchor="end">5V</text>
+<path d="M611 286L651 286" stroke="#718697" stroke-width="2.4" fill="none"/>
+<path d="M646 281L656 291" stroke="#718697" stroke-width="1.8" fill="none"/>
+<path d="M646 291L656 281" stroke="#718697" stroke-width="1.8" fill="none"/>
+<text x="663" y="292.3" fill="#718697" font-size="18" font-weight="700" text-anchor="start">NC</text>
+<text x="599" y="325.6" fill="#4B6378" font-size="16" font-weight="500" text-anchor="end">4</text>
+<text x="558" y="326.3" fill="#153651" font-size="18" font-weight="600" text-anchor="end">5V</text>
+<path d="M611 320L651 320" stroke="#718697" stroke-width="2.4" fill="none"/>
+<path d="M646 315L656 325" stroke="#718697" stroke-width="1.8" fill="none"/>
+<path d="M646 325L656 315" stroke="#718697" stroke-width="1.8" fill="none"/>
+<text x="663" y="326.3" fill="#718697" font-size="18" font-weight="700" text-anchor="start">NC</text>
+<text x="599" y="359.6" fill="#4B6378" font-size="16" font-weight="500" text-anchor="end">6</text>
+<text x="558" y="360.3" fill="#153651" font-size="18" font-weight="600" text-anchor="end">GND</text>
+<path d="M611 354L651 354" stroke="#177F82" stroke-width="2.4" fill="none"/>
+<circle cx="651" cy="354" r="3" fill="#177F82"/>
+<text x="663" y="360.3" fill="#4B6378" font-size="18" font-weight="700" text-anchor="start">GND</text>
+<text x="599" y="393.6" fill="#4B6378" font-size="16" font-weight="500" text-anchor="end">8</text>
+<text x="558" y="394.3" fill="#153651" font-size="18" font-weight="600" text-anchor="end">IO37</text>
+<path d="M611 388L651 388" stroke="#718697" stroke-width="2.4" fill="none"/>
+<path d="M646 383L656 393" stroke="#718697" stroke-width="1.8" fill="none"/>
+<path d="M646 393L656 383" stroke="#718697" stroke-width="1.8" fill="none"/>
+<text x="663" y="394.3" fill="#718697" font-size="18" font-weight="700" text-anchor="start">NC</text>
+<text x="599" y="427.6" fill="#4B6378" font-size="16" font-weight="500" text-anchor="end">10</text>
+<text x="558" y="428.3" fill="#153651" font-size="18" font-weight="600" text-anchor="end">IO38</text>
+<path d="M611 422L651 422" stroke="#718697" stroke-width="2.4" fill="none"/>
+<path d="M646 417L656 427" stroke="#718697" stroke-width="1.8" fill="none"/>
+<path d="M646 427L656 417" stroke="#718697" stroke-width="1.8" fill="none"/>
+<text x="663" y="428.3" fill="#718697" font-size="18" font-weight="700" text-anchor="start">NC</text>
+<text x="599" y="461.6" fill="#4B6378" font-size="16" font-weight="500" text-anchor="end">12</text>
+<text x="558" y="462.3" fill="#153651" font-size="18" font-weight="600" text-anchor="end">IO22</text>
+<path d="M611 456L651 456" stroke="#177F82" stroke-width="2.4" fill="none"/>
+<circle cx="651" cy="456" r="3" fill="#177F82"/>
+<text x="663" y="462.3" fill="#00776F" font-size="18" font-weight="700" text-anchor="start">BUSY_B</text>
+<text x="599" y="495.6" fill="#4B6378" font-size="16" font-weight="500" text-anchor="end">14</text>
+<text x="558" y="496.3" fill="#153651" font-size="18" font-weight="600" text-anchor="end">GND</text>
+<path d="M611 490L651 490" stroke="#177F82" stroke-width="2.4" fill="none"/>
+<circle cx="651" cy="490" r="3" fill="#177F82"/>
+<text x="663" y="496.3" fill="#4B6378" font-size="18" font-weight="700" text-anchor="start">GND</text>
+<text x="599" y="529.6" fill="#4B6378" font-size="16" font-weight="500" text-anchor="end">16</text>
+<text x="558" y="530.3" fill="#153651" font-size="18" font-weight="600" text-anchor="end">IO5</text>
+<path d="M611 524L651 524" stroke="#177F82" stroke-width="2.4" fill="none"/>
+<circle cx="651" cy="524" r="3" fill="#177F82"/>
+<text x="663" y="530.3" fill="#00776F" font-size="18" font-weight="700" text-anchor="start">CS_A</text>
+<text x="599" y="563.6" fill="#4B6378" font-size="16" font-weight="500" text-anchor="end">18</text>
+<text x="558" y="564.3" fill="#153651" font-size="18" font-weight="600" text-anchor="end">IO4</text>
+<path d="M611 558L651 558" stroke="#177F82" stroke-width="2.4" fill="none"/>
+<circle cx="651" cy="558" r="3" fill="#177F82"/>
+<text x="663" y="564.3" fill="#00776F" font-size="18" font-weight="700" text-anchor="start">SCK</text>
+<text x="599" y="597.6" fill="#4B6378" font-size="16" font-weight="500" text-anchor="end">20</text>
+<text x="558" y="598.3" fill="#153651" font-size="18" font-weight="600" text-anchor="end">GND</text>
+<path d="M611 592L651 592" stroke="#177F82" stroke-width="2.4" fill="none"/>
+<circle cx="651" cy="592" r="3" fill="#177F82"/>
+<text x="663" y="598.3" fill="#4B6378" font-size="18" font-weight="700" text-anchor="start">GND</text>
+<text x="599" y="631.6" fill="#4B6378" font-size="16" font-weight="500" text-anchor="end">22</text>
+<text x="558" y="632.3" fill="#153651" font-size="18" font-weight="600" text-anchor="end">NC1</text>
+<path d="M611 626L651 626" stroke="#718697" stroke-width="2.4" fill="none"/>
+<path d="M646 621L656 631" stroke="#718697" stroke-width="1.8" fill="none"/>
+<path d="M646 631L656 621" stroke="#718697" stroke-width="1.8" fill="none"/>
+<text x="663" y="632.3" fill="#718697" font-size="18" font-weight="700" text-anchor="start">NC</text>
+<text x="599" y="665.6" fill="#4B6378" font-size="16" font-weight="500" text-anchor="end">24</text>
+<text x="558" y="666.3" fill="#153651" font-size="18" font-weight="600" text-anchor="end">IO36</text>
+<path d="M611 660L651 660" stroke="#718697" stroke-width="2.4" fill="none"/>
+<path d="M646 655L656 665" stroke="#718697" stroke-width="1.8" fill="none"/>
+<path d="M646 665L656 655" stroke="#718697" stroke-width="1.8" fill="none"/>
+<text x="663" y="666.3" fill="#718697" font-size="18" font-weight="700" text-anchor="start">NC</text>
+<text x="599" y="699.6" fill="#4B6378" font-size="16" font-weight="500" text-anchor="end">26</text>
+<text x="558" y="700.3" fill="#153651" font-size="18" font-weight="600" text-anchor="end">IO32</text>
+<path d="M611 694L651 694" stroke="#718697" stroke-width="2.4" fill="none"/>
+<path d="M646 689L656 699" stroke="#718697" stroke-width="1.8" fill="none"/>
+<path d="M646 699L656 689" stroke="#718697" stroke-width="1.8" fill="none"/>
+<text x="663" y="700.3" fill="#718697" font-size="18" font-weight="700" text-anchor="start">NC</text>
+<text x="599" y="733.6" fill="#4B6378" font-size="16" font-weight="500" text-anchor="end">28</text>
+<text x="558" y="734.3" fill="#153651" font-size="18" font-weight="600" text-anchor="end">IO25</text>
+<path d="M611 728L651 728" stroke="#718697" stroke-width="2.4" fill="none"/>
+<path d="M646 723L656 733" stroke="#718697" stroke-width="1.8" fill="none"/>
+<path d="M646 733L656 723" stroke="#718697" stroke-width="1.8" fill="none"/>
+<text x="663" y="734.3" fill="#718697" font-size="18" font-weight="700" text-anchor="start">NC</text>
+<text x="599" y="767.6" fill="#4B6378" font-size="16" font-weight="500" text-anchor="end">30</text>
+<text x="558" y="768.3" fill="#153651" font-size="18" font-weight="600" text-anchor="end">GND</text>
+<path d="M611 762L651 762" stroke="#177F82" stroke-width="2.4" fill="none"/>
+<circle cx="651" cy="762" r="3" fill="#177F82"/>
+<text x="663" y="768.3" fill="#4B6378" font-size="18" font-weight="700" text-anchor="start">GND</text>
+<text x="599" y="801.6" fill="#4B6378" font-size="16" font-weight="500" text-anchor="end">32</text>
+<text x="558" y="802.3" fill="#153651" font-size="18" font-weight="600" text-anchor="end">IO54</text>
+<path d="M611 796L651 796" stroke="#718697" stroke-width="2.4" fill="none"/>
+<path d="M646 791L656 801" stroke="#718697" stroke-width="1.8" fill="none"/>
+<path d="M646 801L656 791" stroke="#718697" stroke-width="1.8" fill="none"/>
+<text x="663" y="802.3" fill="#718697" font-size="18" font-weight="700" text-anchor="start">NC</text>
+<text x="599" y="835.6" fill="#4B6378" font-size="16" font-weight="500" text-anchor="end">34</text>
+<text x="558" y="836.3" fill="#153651" font-size="18" font-weight="600" text-anchor="end">GND</text>
+<path d="M611 830L651 830" stroke="#177F82" stroke-width="2.4" fill="none"/>
+<circle cx="651" cy="830" r="3" fill="#177F82"/>
+<text x="663" y="836.3" fill="#4B6378" font-size="18" font-weight="700" text-anchor="start">GND</text>
+<text x="599" y="869.6" fill="#4B6378" font-size="16" font-weight="500" text-anchor="end">36</text>
+<text x="558" y="870.3" fill="#153651" font-size="18" font-weight="600" text-anchor="end">IO46</text>
+<path d="M611 864L651 864" stroke="#718697" stroke-width="2.4" fill="none"/>
+<path d="M646 859L656 869" stroke="#718697" stroke-width="1.8" fill="none"/>
+<path d="M646 869L656 859" stroke="#718697" stroke-width="1.8" fill="none"/>
+<text x="663" y="870.3" fill="#718697" font-size="18" font-weight="700" text-anchor="start">NC</text>
+<text x="599" y="903.6" fill="#4B6378" font-size="16" font-weight="500" text-anchor="end">38</text>
+<text x="558" y="904.3" fill="#153651" font-size="18" font-weight="600" text-anchor="end">IO27</text>
+<path d="M611 898L651 898" stroke="#177F82" stroke-width="2.4" fill="none"/>
+<circle cx="651" cy="898" r="3" fill="#177F82"/>
+<text x="663" y="904.3" fill="#00776F" font-size="18" font-weight="700" text-anchor="start">LCD_RST</text>
+<text x="599" y="937.6" fill="#4B6378" font-size="16" font-weight="500" text-anchor="end">40</text>
+<text x="558" y="938.3" fill="#153651" font-size="18" font-weight="600" text-anchor="end">NC45</text>
+<path d="M611 932L651 932" stroke="#718697" stroke-width="2.4" fill="none"/>
+<path d="M646 927L656 937" stroke="#718697" stroke-width="1.8" fill="none"/>
+<path d="M646 937L656 927" stroke="#718697" stroke-width="1.8" fill="none"/>
+<text x="663" y="938.3" fill="#718697" font-size="18" font-weight="700" text-anchor="start">NC</text>
+<text x="145.2" y="1031.3" fill="#A63F27" font-size="18" font-weight="700" text-anchor="end">V3V3</text>
+<text x="327.8" y="1031.3" fill="#4B6378" font-size="18" font-weight="700" text-anchor="start">GND</text>
+<path d="M156.2 1025L316.8 1025" stroke="#177F82" stroke-width="2.4" fill="none"/>
+<circle cx="156.2" cy="1025" r="4" fill="#177F82"/>
+<circle cx="316.8" cy="1025" r="4" fill="#177F82"/>
+<rect x="231.5" y="1021" width="10" height="8" rx="0" fill="white" stroke="none" stroke-width="1.5"/>
+<path d="M231.5 1009L231.5 1041" stroke="#245489" stroke-width="3" fill="none"/>
+<path d="M241.5 1009L241.5 1041" stroke="#245489" stroke-width="3" fill="none"/>
+<text x="236.5" y="1005.0" fill="#153651" font-size="17" font-weight="600" text-anchor="middle">C8  10uF</text>
+<text x="531.36" y="1031.3" fill="#A63F27" font-size="18" font-weight="700" text-anchor="end">V3V3</text>
+<text x="712.64" y="1031.3" fill="#4B6378" font-size="18" font-weight="700" text-anchor="start">GND</text>
+<path d="M542.36 1025L701.64 1025" stroke="#177F82" stroke-width="2.4" fill="none"/>
+<circle cx="542.36" cy="1025" r="4" fill="#177F82"/>
+<circle cx="701.64" cy="1025" r="4" fill="#177F82"/>
+<rect x="617" y="1021" width="10" height="8" rx="0" fill="white" stroke="none" stroke-width="1.5"/>
+<path d="M617 1009L617 1041" stroke="#245489" stroke-width="3" fill="none"/>
+<path d="M627 1009L627 1041" stroke="#245489" stroke-width="3" fill="none"/>
+<text x="622" y="1005.0" fill="#153651" font-size="17" font-weight="600" text-anchor="middle">C9  100nF</text>
+<text x="423" y="1091.3" fill="#A63F27" font-size="18" font-weight="600" text-anchor="middle">NC 仅代表本子板不接。主板 J1.2、J1.4 仍可能带 5 V。</text>
+<path d="M837 145L837 1101" stroke="#C4D4DE" stroke-width="1.5" fill="none"/>
+<rect x="868" y="145" width="764" height="45" rx="3" fill="#F1F6F9" stroke="none" stroke-width="1.5"/>
+<rect x="868" y="145" width="6" height="45" rx="1" fill="#245489" stroke="none" stroke-width="1.5"/>
+<text x="888" y="174.3" fill="#245489" font-size="21" font-weight="700" text-anchor="start">屏幕数据与控制    /    J4 为本子板的两针输出</text>
+<rect x="868" y="210" width="764" height="45" rx="0" fill="#245489" stroke="none" stroke-width="1.5"/>
+<text x="881" y="238.4" fill="white" font-size="17" font-weight="700" text-anchor="start">P4 主板</text>
+<text x="1129" y="238.4" fill="white" font-size="17" font-weight="700" text-anchor="start">连接方式</text>
+<text x="1336" y="238.4" fill="white" font-size="17" font-weight="700" text-anchor="start">LCD 转接板</text>
+<rect x="868" y="255" width="764" height="45" rx="0" fill="#F1F6FA" stroke="none" stroke-width="1.5"/>
+<text x="881" y="283.8" fill="#112D45" font-size="18" font-weight="700" text-anchor="start">MIPI DSI  /  J5</text>
+<text x="1129" y="283.8" fill="#153651" font-size="18" font-weight="400" text-anchor="start">反向 FPC</text>
+<text x="1336" y="283.8" fill="#153651" font-size="18" font-weight="400" text-anchor="start">J3  /  DSI 输入</text>
+<rect x="868" y="300" width="764" height="45" rx="0" fill="#FAFBFD" stroke="none" stroke-width="1.5"/>
+<text x="881" y="328.8" fill="#112D45" font-size="18" font-weight="700" text-anchor="start">J1.31   IO26</text>
+<text x="1129" y="328.8" fill="#153651" font-size="18" font-weight="400" text-anchor="start">RX J4.1</text>
+<text x="1336" y="328.8" fill="#153651" font-size="18" font-weight="400" text-anchor="start">J6  /  PWM</text>
+<rect x="868" y="345" width="764" height="45" rx="0" fill="#F1F6FA" stroke="none" stroke-width="1.5"/>
+<text x="881" y="373.8" fill="#112D45" font-size="18" font-weight="700" text-anchor="start">J1.38   IO27</text>
+<text x="1129" y="373.8" fill="#153651" font-size="18" font-weight="400" text-anchor="start">RX J4.2</text>
+<text x="1336" y="373.8" fill="#153651" font-size="18" font-weight="400" text-anchor="start">J6  /  RST_LCD</text>
+<text x="873" y="435.3" fill="#4B6378" font-size="18" font-weight="400" text-anchor="start">触摸 I²C 与 U4、U5 共用 IO7 / IO8。保留官方 DSI 排线与触摸接线。</text>
+<rect x="868" y="469" width="764" height="45" rx="3" fill="#F1F6F9" stroke="none" stroke-width="1.5"/>
+<rect x="868" y="469" width="6" height="45" rx="1" fill="#245489" stroke="none" stroke-width="1.5"/>
+<text x="888" y="498.4" fill="#245489" font-size="21" font-weight="700" text-anchor="start">5 V 分配    /    两路电源线均由同一个受保护输入供电</text>
+<rect x="1043" y="542" width="181" height="86" rx="4" fill="#F1F6F9" stroke="#245489" stroke-width="1.5"/>
+<text x="1133" y="573.3" fill="#153651" font-size="18" font-weight="700" text-anchor="middle">RX  J6</text>
+<text x="1133" y="606.6" fill="#153651" font-size="16" font-weight="500" text-anchor="middle">1  V5    2  GND</text>
+<path d="M942 568L1043 568" stroke="#177F82" stroke-width="2.4" fill="none"/>
+<text x="929" y="574.3" fill="#A63F27" font-size="18" font-weight="700" text-anchor="end">V5</text>
+<path d="M942 602L1043 602" stroke="#177F82" stroke-width="2.4" fill="none"/>
+<text x="929" y="608.3" fill="#4B6378" font-size="18" font-weight="700" text-anchor="end">GND</text>
+<path d="M1224 568L1354 568" stroke="#177F82" stroke-width="2.4" fill="none"/>
+<path d="M1224 602L1354 602" stroke="#177F82" stroke-width="2.4" fill="none"/>
+<text x="1289" y="590.3" fill="#00776F" font-size="15" font-weight="600" text-anchor="middle">USB 供电线</text>
+<rect x="1354" y="542" width="266" height="86" rx="4" fill="#EAF6F2" stroke="#177F82" stroke-width="1.5"/>
+<text x="1487" y="573.6" fill="#153651" font-size="19" font-weight="600" text-anchor="middle">P4 主板</text>
+<text x="1487" y="607.3" fill="#153651" font-size="18" font-weight="600" text-anchor="middle">USB Power-in</text>
+<rect x="1043" y="663" width="181" height="86" rx="4" fill="#F1F6F9" stroke="#245489" stroke-width="1.5"/>
+<text x="1133" y="694.3" fill="#153651" font-size="18" font-weight="700" text-anchor="middle">RX  J7</text>
+<text x="1133" y="727.6" fill="#153651" font-size="16" font-weight="500" text-anchor="middle">1  V5    2  GND</text>
+<path d="M942 689L1043 689" stroke="#177F82" stroke-width="2.4" fill="none"/>
+<text x="929" y="695.3" fill="#A63F27" font-size="18" font-weight="700" text-anchor="end">V5</text>
+<path d="M942 723L1043 723" stroke="#177F82" stroke-width="2.4" fill="none"/>
+<text x="929" y="729.3" fill="#4B6378" font-size="18" font-weight="700" text-anchor="end">GND</text>
+<path d="M1224 689L1354 689" stroke="#177F82" stroke-width="2.4" fill="none"/>
+<path d="M1224 723L1354 723" stroke="#177F82" stroke-width="2.4" fill="none"/>
+<text x="1289" y="711.3" fill="#00776F" font-size="15" font-weight="600" text-anchor="middle">USB 供电线</text>
+<rect x="1354" y="663" width="266" height="86" rx="4" fill="#EAF6F2" stroke="#177F82" stroke-width="1.5"/>
+<text x="1487" y="694.6" fill="#153651" font-size="19" font-weight="600" text-anchor="middle">屏转接板</text>
+<text x="1487" y="728.3" fill="#153651" font-size="18" font-weight="600" text-anchor="middle">J1   USB</text>
+<text x="874" y="798.3" fill="#4B6378" font-size="18" font-weight="400" text-anchor="start">J6、J7 是配套供电线束的板端插头。USB 接口与供电识别由成品线束实现。</text>
+<rect x="868" y="832" width="764" height="261" rx="6" fill="#FEF2DD" stroke="none" stroke-width="1.5"/>
+<text x="887" y="867.4" fill="#995014" font-size="21" font-weight="700" text-anchor="start">通电前逐项确认</text>
+<text x="887" y="901.3" fill="#995014" font-size="18" font-weight="400" text-anchor="start">本方案不从主板 J1 送 5 V，也不再接屏板 J6 的 5 V 供电脚。</text>
+<text x="887" y="940.3" fill="#995014" font-size="18" font-weight="400" text-anchor="start">确认 J1.1、J1.17 的 3.3 V 有足够余量，才可接入双射频子板。</text>
+<text x="887" y="979.3" fill="#995014" font-size="18" font-weight="400" text-anchor="start">先核对 BSP 的屏型与 USB Host 配置，实测 IO23、IO20 没有输出驱动。</text>
+<text x="887" y="1018.3" fill="#995014" font-size="18" font-weight="400" text-anchor="start">任何一路有冲突，先断开对应 IRQ，重新分配引脚后再接。</text>
+<text x="887" y="1057.3" fill="#995014" font-size="18" font-weight="400" text-anchor="start">成套排线断电插拔，核对针 1 标识、座子朝向和锁扣。</text>
+</svg>

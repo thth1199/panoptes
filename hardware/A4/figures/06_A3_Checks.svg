@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1680" height="1188" viewBox="0 0 1680 1188" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif"><title>Panoptes A4 · 旧板对照与首次上电检查</title>
+<rect x="0" y="0" width="1680" height="1188" rx="0" fill="white" stroke="none" stroke-width="1.5"/>
+<rect x="0" y="0" width="1680" height="116" rx="0" fill="#112D45" stroke="none" stroke-width="1.5"/>
+<rect x="0" y="0" width="13" height="116" rx="0" fill="#11AD99" stroke="none" stroke-width="1.5"/>
+<text x="48" y="52.9" fill="white" font-size="34" font-weight="700" text-anchor="start">06   /   旧板对照与首次上电检查</text>
+<text x="50" y="93.7" fill="#C4DDE9" font-size="19" font-weight="400" text-anchor="start">左栏用于识别中期 A3 实物，右栏用于验证 A4。A3 位号、A4 位号和开发板原厂位号属于三套不同的编号。</text>
+<text x="1630" y="48.8" fill="white" font-size="25" font-weight="700" text-anchor="end">PANOPTES   /   A4</text>
+<text x="1630" y="92.3" fill="#71E1CA" font-size="18" font-weight="700" text-anchor="end">A3 → A4   /   BENCH     ·     R01</text>
+<path d="M48 1127L1632 1127" stroke="#C4D4DE" stroke-width="2" fill="none"/>
+<text x="48" y="1163.0" fill="#4B6378" font-size="17" font-weight="400" text-anchor="start">成电杯  B    /    2026.12.12     ·     评审稿    /    封装、功耗与上板验证待完成</text>
+<text x="1632" y="1163.0" fill="#4B6378" font-size="17" font-weight="400" text-anchor="end">同板同名网络相连    ·    NC 留空    ·    TX 与 RX 电气隔离             06   /   06</text>
+<rect x="48" y="145" width="759" height="45" rx="3" fill="#F1F6F9" stroke="none" stroke-width="1.5"/>
+<rect x="48" y="145" width="6" height="45" rx="1" fill="#245489" stroke="none" stroke-width="1.5"/>
+<text x="68" y="174.3" fill="#245489" font-size="21" font-weight="700" text-anchor="start">A3 实物记录    /    旧板禁止按 A4 针表改线</text>
+<rect x="48" y="207" width="759" height="46" rx="0" fill="#245489" stroke="none" stroke-width="1.5"/>
+<text x="61" y="235.9" fill="white" font-size="17" font-weight="700" text-anchor="start">A3 接口</text>
+<text x="248" y="235.9" fill="white" font-size="17" font-weight="700" text-anchor="start">原有路径或顺序</text>
+<rect x="48" y="253" width="759" height="46" rx="0" fill="#F1F6FA" stroke="none" stroke-width="1.5"/>
+<text x="61" y="282.3" fill="#112D45" font-size="18" font-weight="700" text-anchor="start">供电跳线</text>
+<text x="248" y="282.3" fill="#153651" font-size="18" font-weight="400" text-anchor="start">J5.1 → JP1.1，JP1.2 → J1.20，先查跳帽与电压</text>
+<rect x="48" y="299" width="759" height="46" rx="0" fill="#FAFBFD" stroke="none" stroke-width="1.5"/>
+<text x="61" y="328.3" fill="#112D45" font-size="18" font-weight="700" text-anchor="start">J4.1～4</text>
+<text x="248" y="328.3" fill="#153651" font-size="18" font-weight="400" text-anchor="start">3.3 V、GND、IO21、IO47</text>
+<rect x="48" y="345" width="759" height="46" rx="0" fill="#F1F6FA" stroke="none" stroke-width="1.5"/>
+<text x="61" y="374.3" fill="#112D45" font-size="18" font-weight="700" text-anchor="start">J3.1～4</text>
+<text x="248" y="374.3" fill="#153651" font-size="18" font-weight="400" text-anchor="start">VCC、GND、CS / IO10、RST / IO8</text>
+<rect x="48" y="391" width="759" height="46" rx="0" fill="#FAFBFD" stroke="none" stroke-width="1.5"/>
+<text x="61" y="420.3" fill="#112D45" font-size="18" font-weight="700" text-anchor="start">J3.5～8</text>
+<text x="248" y="420.3" fill="#153651" font-size="18" font-weight="400" text-anchor="start">DC / IO9、SDI / IO11、SCK / IO12、LED / 3.3 V</text>
+<rect x="48" y="437" width="759" height="46" rx="0" fill="#F1F6FA" stroke="none" stroke-width="1.5"/>
+<text x="61" y="466.3" fill="#112D45" font-size="18" font-weight="700" text-anchor="start">单片 E28</text>
+<text x="248" y="466.3" fill="#153651" font-size="18" font-weight="400" text-anchor="start">SCK / MOSI / MISO 接 IO39 / IO40 / IO41</text>
+<rect x="48" y="483" width="759" height="46" rx="0" fill="#FAFBFD" stroke="none" stroke-width="1.5"/>
+<text x="61" y="512.3" fill="#112D45" font-size="18" font-weight="700" text-anchor="start">E28 控制</text>
+<text x="248" y="512.3" fill="#153651" font-size="18" font-weight="400" text-anchor="start">CS / BUSY / DIO1 / RST 接 IO42 / IO1 / IO2 / IO14</text>
+<rect x="48" y="561" width="759" height="45" rx="3" fill="#F1F6F9" stroke="none" stroke-width="1.5"/>
+<rect x="48" y="561" width="6" height="45" rx="1" fill="#245489" stroke="none" stroke-width="1.5"/>
+<text x="68" y="590.4" fill="#245489" font-size="21" font-weight="700" text-anchor="start">A4 摄端复用变化    /    烧录前核对固件板型</text>
+<rect x="48" y="624" width="759" height="44" rx="0" fill="#245489" stroke="none" stroke-width="1.5"/>
+<text x="61" y="652.0" fill="white" font-size="17" font-weight="700" text-anchor="start">GPIO</text>
+<text x="191" y="652.0" fill="white" font-size="17" font-weight="700" text-anchor="start">A3</text>
+<text x="425" y="652.0" fill="white" font-size="17" font-weight="700" text-anchor="start">A4 R01</text>
+<rect x="48" y="668" width="759" height="44" rx="0" fill="#F1F6FA" stroke="none" stroke-width="1.5"/>
+<text x="61" y="696.3" fill="#112D45" font-size="18" font-weight="700" text-anchor="start">14</text>
+<text x="191" y="696.3" fill="#153651" font-size="18" font-weight="400" text-anchor="start">射频复位</text>
+<text x="425" y="696.3" fill="#153651" font-size="18" font-weight="400" text-anchor="start">SD_CLK_SRC，经 R16 接 CLK</text>
+<rect x="48" y="712" width="759" height="44" rx="0" fill="#FAFBFD" stroke="none" stroke-width="1.5"/>
+<text x="61" y="740.3" fill="#112D45" font-size="18" font-weight="700" text-anchor="start">21</text>
+<text x="191" y="740.3" fill="#153651" font-size="18" font-weight="400" text-anchor="start">旧 J4.3</text>
+<text x="425" y="740.3" fill="#153651" font-size="18" font-weight="400" text-anchor="start">BUSY_B</text>
+<rect x="48" y="756" width="759" height="44" rx="0" fill="#F1F6FA" stroke="none" stroke-width="1.5"/>
+<text x="61" y="784.3" fill="#112D45" font-size="18" font-weight="700" text-anchor="start">47</text>
+<text x="191" y="784.3" fill="#153651" font-size="18" font-weight="400" text-anchor="start">旧 J4.4</text>
+<text x="425" y="784.3" fill="#153651" font-size="18" font-weight="400" text-anchor="start">SD_D0</text>
+<rect x="48" y="800" width="759" height="44" rx="0" fill="#FAFBFD" stroke="none" stroke-width="1.5"/>
+<text x="61" y="828.3" fill="#112D45" font-size="18" font-weight="700" text-anchor="start">48</text>
+<text x="191" y="828.3" fill="#153651" font-size="18" font-weight="400" text-anchor="start">未按新板分配</text>
+<text x="425" y="828.3" fill="#153651" font-size="18" font-weight="400" text-anchor="start">SD_CMD</text>
+<rect x="48" y="844" width="759" height="44" rx="0" fill="#F1F6FA" stroke="none" stroke-width="1.5"/>
+<text x="61" y="872.3" fill="#112D45" font-size="18" font-weight="700" text-anchor="start">2</text>
+<text x="191" y="872.3" fill="#153651" font-size="18" font-weight="400" text-anchor="start">单路 DIO1</text>
+<text x="425" y="872.3" fill="#153651" font-size="18" font-weight="400" text-anchor="start">U6 输出 RF_IRQ</text>
+<rect x="48" y="888" width="759" height="44" rx="0" fill="#FAFBFD" stroke="none" stroke-width="1.5"/>
+<text x="61" y="916.3" fill="#112D45" font-size="18" font-weight="700" text-anchor="start">4 / 5</text>
+<text x="191" y="916.3" fill="#153651" font-size="18" font-weight="400" text-anchor="start">摄像头控制</text>
+<text x="425" y="916.3" fill="#153651" font-size="18" font-weight="400" text-anchor="start">相机、复位扩展器、电压监测共用</text>
+<rect x="48" y="958" width="759" height="136" rx="6" fill="#F1F6F9" stroke="none" stroke-width="1.5"/>
+<text x="67" y="993.4" fill="#112D45" font-size="21" font-weight="700" text-anchor="start">保留整套 A3 对照机</text>
+<text x="67" y="1027.3" fill="#153651" font-size="18" font-weight="400" text-anchor="start">主控、屏幕和双射频的板级配置需要分别实现。</text>
+<text x="67" y="1062.3" fill="#153651" font-size="18" font-weight="400" text-anchor="start">先用旧机采样 VGA，再在新机验证链路、显示和录制。</text>
+<path d="M838 145L838 1101" stroke="#C4D4DE" stroke-width="1.5" fill="none"/>
+<rect x="870" y="145" width="762" height="45" rx="3" fill="#F1F6F9" stroke="none" stroke-width="1.5"/>
+<rect x="870" y="145" width="6" height="45" rx="1" fill="#245489" stroke="none" stroke-width="1.5"/>
+<text x="890" y="174.3" fill="#245489" font-size="21" font-weight="700" text-anchor="start">A4 两端测试点    /    每端单独以 TP1 为地</text>
+<rect x="870" y="207" width="762" height="46" rx="0" fill="#245489" stroke="none" stroke-width="1.5"/>
+<text x="883" y="235.9" fill="white" font-size="17" font-weight="700" text-anchor="start">位号</text>
+<text x="1046" y="235.9" fill="white" font-size="17" font-weight="700" text-anchor="start">网络</text>
+<text x="1276" y="235.9" fill="white" font-size="17" font-weight="700" text-anchor="start">测量内容</text>
+<rect x="870" y="253" width="762" height="46" rx="0" fill="#F1F6FA" stroke="none" stroke-width="1.5"/>
+<text x="883" y="282.3" fill="#112D45" font-size="18" font-weight="700" text-anchor="start">TP1 / TP2</text>
+<text x="1046" y="282.3" fill="#153651" font-size="18" font-weight="400" text-anchor="start">GND / V5</text>
+<text x="1276" y="282.3" fill="#153651" font-size="18" font-weight="400" text-anchor="start">F1 后供电与线束压降</text>
+<rect x="870" y="299" width="762" height="46" rx="0" fill="#FAFBFD" stroke="none" stroke-width="1.5"/>
+<text x="883" y="328.3" fill="#112D45" font-size="18" font-weight="700" text-anchor="start">TP3</text>
+<text x="1046" y="328.3" fill="#153651" font-size="18" font-weight="400" text-anchor="start">V3V3</text>
+<text x="1276" y="328.3" fill="#153651" font-size="18" font-weight="400" text-anchor="start">写卡、双发或高亮时的最低值</text>
+<rect x="870" y="345" width="762" height="46" rx="0" fill="#F1F6FA" stroke="none" stroke-width="1.5"/>
+<text x="883" y="374.3" fill="#112D45" font-size="18" font-weight="700" text-anchor="start">TP4 / TP5</text>
+<text x="1046" y="374.3" fill="#153651" font-size="18" font-weight="400" text-anchor="start">SDA / SCL</text>
+<text x="1276" y="374.3" fill="#153651" font-size="18" font-weight="400" text-anchor="start">上拉、应答与上升时间</text>
+<rect x="870" y="391" width="762" height="46" rx="0" fill="#FAFBFD" stroke="none" stroke-width="1.5"/>
+<text x="883" y="420.3" fill="#112D45" font-size="18" font-weight="700" text-anchor="start">TP6 / TP7</text>
+<text x="1046" y="420.3" fill="#153651" font-size="18" font-weight="400" text-anchor="start">IRQ_A / IRQ_B</text>
+<text x="1276" y="420.3" fill="#153651" font-size="18" font-weight="400" text-anchor="start">分别触发、清除和并发</text>
+<rect x="870" y="437" width="762" height="46" rx="0" fill="#F1F6FA" stroke="none" stroke-width="1.5"/>
+<text x="883" y="466.3" fill="#112D45" font-size="18" font-weight="700" text-anchor="start">TP8 / TP9</text>
+<text x="1046" y="466.3" fill="#153651" font-size="18" font-weight="400" text-anchor="start">BUSY_A / BUSY_B</text>
+<text x="1276" y="466.3" fill="#153651" font-size="18" font-weight="400" text-anchor="start">复位释放和命令忙时长</text>
+<rect x="870" y="510" width="762" height="45" rx="3" fill="#F1F6F9" stroke="none" stroke-width="1.5"/>
+<rect x="870" y="510" width="6" height="45" rx="1" fill="#245489" stroke="none" stroke-width="1.5"/>
+<text x="890" y="539.4" fill="#245489" font-size="21" font-weight="700" text-anchor="start">台架顺序    /    逐项保留波形与日志</text>
+<circle cx="905" cy="616" r="23" fill="#00776F"/>
+<text x="905" y="621.0" fill="white" font-size="17" font-weight="700" text-anchor="middle">01</text>
+<text x="953" y="608.0" fill="#112D45" font-size="20" font-weight="700" text-anchor="start">断电核线</text>
+<text x="953" y="642.3" fill="#4B6378" font-size="18" font-weight="400" text-anchor="start">查供电极性、对地短路、FPC 方向和 J5.3 来源。</text>
+<path d="M950 666L1624 666" stroke="#C4D4DE" stroke-width="1" fill="none"/>
+<circle cx="905" cy="715" r="23" fill="#00776F"/>
+<text x="905" y="720.0" fill="white" font-size="17" font-weight="700" text-anchor="middle">02</text>
+<text x="953" y="707.0" fill="#112D45" font-size="20" font-weight="700" text-anchor="start">空载检查</text>
+<text x="953" y="741.3" fill="#4B6378" font-size="18" font-weight="400" text-anchor="start">先限流测电源级，确认无异常电流和发热再加负载。</text>
+<path d="M950 765L1624 765" stroke="#C4D4DE" stroke-width="1" fill="none"/>
+<circle cx="905" cy="814" r="23" fill="#00776F"/>
+<text x="905" y="819.0" fill="white" font-size="17" font-weight="700" text-anchor="middle">03</text>
+<text x="953" y="806.0" fill="#112D45" font-size="20" font-weight="700" text-anchor="start">单端启动</text>
+<text x="953" y="840.3" fill="#4B6378" font-size="18" font-weight="400" text-anchor="start">分别启动相机与屏。查 I²C 地址、SD 读写及触控。</text>
+<path d="M950 864L1624 864" stroke="#C4D4DE" stroke-width="1" fill="none"/>
+<circle cx="905" cy="913" r="23" fill="#00776F"/>
+<text x="905" y="918.0" fill="white" font-size="17" font-weight="700" text-anchor="middle">04</text>
+<text x="953" y="905.0" fill="#112D45" font-size="20" font-weight="700" text-anchor="start">独立通道</text>
+<text x="953" y="939.3" fill="#4B6378" font-size="18" font-weight="400" text-anchor="start">接好匹配负载或天线，分别验证 A、B，再并行收发。</text>
+<path d="M950 963L1624 963" stroke="#C4D4DE" stroke-width="1" fill="none"/>
+<circle cx="905" cy="1012" r="23" fill="#00776F"/>
+<text x="905" y="1017.0" fill="white" font-size="17" font-weight="700" text-anchor="middle">05</text>
+<text x="953" y="1004.0" fill="#112D45" font-size="20" font-weight="700" text-anchor="start">整机验收</text>
+<text x="953" y="1038.3" fill="#4B6378" font-size="18" font-weight="400" text-anchor="start">同窗实测画面计数、最长冻结、光学时延和断电尾损。</text>
+</svg>
