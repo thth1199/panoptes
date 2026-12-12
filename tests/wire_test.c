@@ -154,6 +154,21 @@ static void check_full_outage(unsigned phase, unsigned period_us)
     for (unsigned i = 0; i < 32; i++) assert(simulate_hop(&sim, id++, period_us, false));
 }
 
+static void check_first_miss(uint32_t start, unsigned period_us, unsigned missing)
+{
+    hop_sim_t sim = {.mhz = fhss_mhz(0)};
+    uint32_t id = start;
+    for (unsigned i = 0; i < 64; i++) simulate_hop(&sim, id++, period_us, false);
+    assert(sim.rx.suspect_slots == 0 && sim.mhz == fhss_mhz(id));
+    for (unsigned i = 0; i < missing; i++) {
+        assert(!simulate_hop(&sim, id++, period_us, true));
+    }
+    // The first usable burst after a surprise loss must suffice, even if it
+    // ends before the long search would have begun.
+    for (unsigned i = 0; i < 32; i++) assert(simulate_hop(&sim, id++, period_us, false));
+    assert(sim.rx.suspect_slots == 0);
+}
+
 static void check_probe_guards(void)
 {
     fhss_rx_t rx = {0};
@@ -176,6 +191,38 @@ static void check_probe_guards(void)
     assert(rx.suspect_slots == 0);
 }
 
+static void check_first_miss_guards(void)
+{
+    fhss_rx_t rx = {0};
+    video_packet_t p = {.session = 1, .jpeg_len = CHUNK};
+    unsigned expected = 0;
+    for (unsigned i = 0; i <= 3; i++) {
+        p.frame_id = i;
+        expected = fhss_on_fragment(&rx, &p, true, i * 100000);
+    }
+    const fhss_rx_t steady = rx;
+    assert(fhss_on_silence(&rx, expected, 474999, 174999) == expected);
+    assert(fhss_on_silence(&rx, expected, 475000, 175000) == fhss_mhz(5));
+    unsigned third = fhss_on_silence(&rx, fhss_mhz(5), 575000, 275000);
+    assert(third == fhss_mhz(6));
+    assert(fhss_on_silence(&rx, third, 680000, 380000) == third);
+
+    // Don't carry confidence across a restart, a gap, a late first fragment
+    // or a camera slowdown. A late but valid burst can still arrive.
+    const struct { uint32_t session, frame_id; unsigned part; int64_t now; } faults[] = {
+        {2, 4, 0, 400000}, {1, 5, 0, 500000}, {1, 4, 1, 400000}, {1, 4, 0, 450000},
+    };
+    for (unsigned i = 0; i < sizeof(faults)/sizeof(*faults); i++) {
+        rx = steady;
+        p.session = faults[i].session;
+        p.frame_id = faults[i].frame_id;
+        p.part = faults[i].part;
+        int64_t now = faults[i].now;
+        expected = fhss_on_fragment(&rx, &p, true, now);
+        assert(fhss_on_silence(&rx, expected, now + 200000, 200000) == expected);
+    }
+}
+
 static void check_lost_tail(void)
 {
     fhss_rx_t rx = {0};
@@ -195,10 +242,15 @@ int main(void)
     check_delayed_previous_session();
     check_lost_tail();
     check_probe_guards();
+    check_first_miss_guards();
     unsigned periods[] = {66000, 80000, 100000};
     for (unsigned r = 0; r < sizeof(periods) / sizeof(*periods); r++) {
         for (unsigned phase = 0; phase < FHSS_CHANNEL_COUNT; phase++) {
             check_full_outage(phase, periods[r]);
+            for (unsigned missing = 1; missing <= 2; missing++) {
+                check_first_miss(phase, periods[r], missing);
+                check_first_miss(UINT32_MAX - 64 - phase, periods[r], missing);
+            }
             check_blocked_channels(0, phase, periods[r], 0);
             check_blocked_channels(1u << phase, phase, periods[r], 0);
             for (unsigned slot = 0; slot < FHSS_CHANNEL_COUNT; slot++) {

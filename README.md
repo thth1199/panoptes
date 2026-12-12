@@ -6,6 +6,8 @@ COM17 的 OV2640 连续拍摄 320×240 JPEG。摄像头端通过 E28 发送，CO
 
 中期已经通过。决赛主线见 [A4 全量重做与验收计划](docs/A4_REBUILD.md)，包含双射频预算、VGA 选型、存储恢复与三人排期。A3 的接线、复测和回退见 [A3 装机与逐项验收](docs/FINAL_PRODUCT.md)。下文所述双板图传仍是 A3。
 
+另有[双 E28 独立台架](docs/A4_BENCH.md)，仅用于两块专用 S3 测试板。原 A3、台架和未来 A4 的复位接线不同。
+
 **已有摄端，准备选 VGA 画质**时，下载 VGA-SWEEP 单摄端诊断包。它会先做一次 v2 板内丢片恢复，再自动测 Q22、26、30、34 四档。详见 [采集命令、选档规则和抗突发实验](docs/A4_VALIDATION.md)。
 
 ## 在这两块板上使用
@@ -66,7 +68,7 @@ idf.py -p COM17 flash
 ## 无线与图像实现
 
 - SX1281 工作在专用 GFSK 模式，原始空口速率 2 Mbit/s、标称接收带宽 2.4 MHz、发射功率设置 0 dBm。这是视频固件的调制方式。之前的 1 包/秒 LoRa 固件用于验证焊接和小包传输。[Semtech SX1281 器件资料](https://www.semtech.com/products/wireless-rf/lora-connect/sx1281)
-- 跳频模式 `FHSS` 每帧换一次频点，使用 2405～2480 MHz 间隔 5 MHz 的 16 个频点，以打乱顺序遍历。接收器用当前频点上实际推进组帧的分片计算下一频点。重复分片和已过期的帧尾会被忽略，失步后转到会合点监听，冷启动首选 2405 MHz。连续约 2 秒仍无有效分片会轮换候选频点，下次失锁优先沿用已奏效的会合点。对于曾监听超时的位置，接收端仍先留出监听时间。如果再次静默，按此前接收的帧间隔尝试后继位置，最多连续跨过两个。有效分片会清除对应标记，摄端换会话后重新学习。串口 `channels=0xffff` 表示本次开机以来在全部 16 个频点收到过有效包。
+- 跳频模式 `FHSS` 每帧换一次频点，使用 2405～2480 MHz 间隔 5 MHz 的 16 个频点，以打乱顺序遍历。接收器用当前频点上实际推进组帧的分片计算下一频点。重复分片和已过期的帧尾会被忽略，失步后转到会合点监听，冷启动首选 2405 MHz。连续约 2 秒仍无有效分片会轮换候选频点，下次失锁优先沿用已奏效的会合点。对于曾监听超时的位置，接收端仍先留出监听时间。如果再次静默，按此前接收的帧间隔尝试后继位置，最多连续跨过两个。在连续三个帧间隔稳定且首片按时到达后，首次失收也会尝试提前跟踪下一跳。有效分片会清除对应标记，摄端换会话后重新学习。串口 `channels=0xffff` 表示本次开机以来在全部 16 个频点收到过有效包。
 - 如需定频，在「ESP-IDF: SDK Configuration Editor → A3 video link」关闭跳频，设置中心频率 2405～2480 MHz、步进 1 MHz，保存后重新烧录两块板。固定模式屏幕标注 `FIX`，默认 2475 MHz。两种模式的显示分辨率均为 1 MHz。天线、射频检测接口及频谱仪测量需要整机验证。
 - 每个无线包 248 字节，其中 228 字节承载 JPEG 数据。包中含协议版本、启动会话、帧号、帧长、分片序号和整帧 CRC32。无线芯片检查包 CRC。同一份异或校验分片在定频发一次，在 FHSS 发两次，最多恢复一个丢失的数据分片。更严重的损失会跳过该帧，接收端继续等待下一张新画面。
 - 接收和显示使用独立任务及有界缓冲区。显示繁忙时取最新完整帧。屏端启动输出当前 DMA 路径。`full frame` 使用片内整帧缓冲；`two strips` 使用 PSRAM 画布与两块 10 KiB 片内缓冲，在传送上一条时准备下一条；片内空间不足时用 `one strip` 分条传送。
@@ -141,6 +143,5 @@ cc -std=c11 -Wall -Wextra -Werror tests/a4_fec_test.c prototype/a4_fec.c -o /tmp
 cc -std=c11 -Wall -Wextra -Werror tests/probe_sweep_test.c -o /tmp/a3-sweep && /tmp/a3-sweep
 cc -std=c11 -O2 -Wall -Wextra -Werror tests/a4_wire_test.c prototype/a4_wire.c prototype/a4_fec.c -o /tmp/a4-wire && /tmp/a4-wire
 cc -std=c11 -O2 -Wall -Wextra -Werror tools/a4_burst.c prototype/a4_wire.c prototype/a4_fec.c -o /tmp/a4-burst && /tmp/a4-burst
-cc -std=c11 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer -no-pie \
 python3 -m unittest discover -s tests -p 'test_*.py'
 ```
