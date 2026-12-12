@@ -100,14 +100,14 @@ def verify_package():
     return f"Verified firmware package: elf_sha256={embedded.hex()}"
 
 
-def is_probe():
+def firmware_mode():
     build = FIRMWARE.parent / "BUILD.txt"
     if not build.exists():
-        return False
+        return "archived"
     modes = [line[5:] for line in build.read_text(encoding="utf-8").splitlines() if line.startswith("mode=")]
-    if len(modes) != 1 or (modes[0] not in ("VGA-PROBE", "FHSS") and not re.fullmatch(r"FIX-\d+", modes[0])):
+    if len(modes) != 1 or (modes[0] not in ("VGA-PROBE", "VGA-SWEEP", "FHSS") and not re.fullmatch(r"FIX-\d+", modes[0])):
         raise ValueError("Missing or invalid firmware mode in BUILD.txt")
-    return modes[0] == "VGA-PROBE"
+    return modes[0]
 
 
 def invoke(port, *args, capture=False):
@@ -123,7 +123,7 @@ def invoke(port, *args, capture=False):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check-only", action="store_true", help="Check the package without accessing serial ports")
-    parser.add_argument("--probe", action="store_true", help="Flash the camera only with the VGA-PROBE package")
+    parser.add_argument("--probe", action="store_true", help="Flash the camera only with a VGA diagnostic package")
     parser.add_argument("--screen-port", default="COM18", help="Screen board serial port (default: COM18)")
     parser.add_argument("--camera-port", default="COM17", help="Camera board serial port (default: COM17)")
     args = parser.parse_args(argv)
@@ -131,14 +131,15 @@ def main(argv=None):
         parser.error("screen and camera must use different ports")
     try:
         print(verify_package())
-        probe = is_probe()
+        mode = firmware_mode()
+        probe = mode in ("VGA-PROBE", "VGA-SWEEP")
     except (OSError, ValueError) as exc:
         raise SystemExit(f"Firmware verification failed: {exc}") from None
     if args.check_only:
         return
     if probe != args.probe:
-        parser.error("VGA-PROBE requires --probe and can only be flashed to the camera"
-                     if probe else "--probe requires a VGA-PROBE package")
+        parser.error(f"{mode} requires --probe and can only be flashed to the camera"
+                     if probe else "--probe requires a VGA-PROBE or VGA-SWEEP package")
     boards = [(args.camera_port, CAMERA_MAC)]
     if not probe:
         boards.insert(0, (args.screen_port, SCREEN_MAC))
@@ -149,7 +150,7 @@ def main(argv=None):
         invoke(port, "-b", "460800", "--before", "default_reset", "--after", "hard_reset",
                "write_flash", "@flash_args")
     if probe:
-        print("VGA-PROBE flashed to the A3 camera only. No live video. Restore the live pair after testing.")
+        print(f"{mode} flashed to the A3 camera only. No live video. Restore the live pair after testing.")
     else:
         print("Both A3 boards verified and flashed. Live video starts automatically.")
 

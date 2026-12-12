@@ -15,6 +15,13 @@ SCENE = ("I (61130) camera: SCENE ms=60030 samples=802 invalid=1 oversized=3 "
 PROBE = SCENE + " width=640 height=480 quality=26"
 
 
+def round_robin(k):
+    groups = [0] * math.ceil(k / 16)
+    for i in range(k):
+        groups[(i // 2) % len(groups)] += 1
+    return groups
+
+
 class BudgetTests(unittest.TestCase):
     def test_slot_and_packet_boundaries(self):
         for mode, size, packets, slots in [(A3, 228, 3, 3), (A3, 229, 4, 4),
@@ -37,17 +44,42 @@ class BudgetTests(unittest.TestCase):
             self.assertEqual(link.capacity(mode, 10, 1800, 100000), 0)
             self.assertEqual(link.capacity(mode, 1, 1800, 0), link.LIMITS[link.MODES.index(mode)])
 
+    def test_balanced_groups_and_slot_counts(self):
+        for k in range(1, 294):
+            with self.subTest(k=k):
+                lengths = round_robin(k)
+                self.assertEqual(list(link.group_lengths(k)), lengths)
+                self.assertTrue(1 <= min(lengths) <= max(lengths) <= 16)
+                self.assertEqual(sum(n % 2 for n in lengths), k % 2)
+                symbols = k + 2 * math.ceil(k / 16)
+                for size in ((k-1)*224 + 1, min(65535, k*224)):
+                    stripe = link.estimate(STRIPE, size)
+                    mirror = link.estimate(MIRROR, size)
+                    self.assertEqual((stripe.packets, stripe.slots),
+                                     (symbols, sum(math.ceil((n+2)/2) for n in lengths)))
+                    self.assertEqual(stripe.slots, math.ceil(symbols / 2))
+                    self.assertEqual((mirror.packets, mirror.slots), (2*symbols, symbols))
+
     def test_fec_against_binomial_reference(self):
         def recover(n, p):
             return sum(math.comb(n, i)*p**i*(1-p)**(n-i) for i in range(3))
+
+        def paired(n, p):
+            # Perfectly correlated pairs lose zero or two symbols. One lost
+            # pair is repairable only if the optional singleton arrives.
+            pairs, odd = divmod(n, 2)
+            return (1-p)**pairs + pairs*p*(1-p)**(pairs-1+odd)
+
         for p in (0, .02, .4, 1):
-            for n in range(1, 17):
-                size = (16+n)*224
-                for mode, loss in [(STRIPE, p), (MIRROR, p*p)]:
-                    self.assertAlmostEqual(link.estimate(mode, size, loss=p).recoverable,
-                                           recover(18, loss)*recover(n+2, loss))
-                self.assertAlmostEqual(link.estimate(MIRROR, size, loss=p, correlation=1).recoverable,
-                                       link.estimate(STRIPE, size, loss=p).recoverable)
+            for k in range(1, 294):
+                size = min(65535, k*224)
+                lengths = round_robin(k)
+                for mode, corr, loss, probability in [(STRIPE, 0, p, recover), (MIRROR, 0, p*p, recover),
+                                                      (STRIPE, 1, p, paired), (MIRROR, 1, p, recover)]:
+                    expected = math.prod(probability(n+2, loss) for n in lengths)
+                    actual = link.estimate(mode, size, loss=p, correlation=corr).recoverable
+                    self.assertTrue(math.isclose(actual, expected, rel_tol=1e-12),
+                                    (mode, k, p, corr, actual, expected))
             self.assertAlmostEqual(link.estimate(A3, 228, loss=p).recoverable, 1-p**3)
             self.assertAlmostEqual(link.estimate(A3, 456, loss=p).recoverable,
                                    (1-p)**2 + 2*p*(1-p)*(1-p*p))

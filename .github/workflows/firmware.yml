@@ -28,7 +28,16 @@ jobs:
           cc -std=c11 -Wall -Wextra -Werror tests/display_glyph_test.c -o /tmp/a3-glyph && /tmp/a3-glyph
           cc -std=c11 -Wall -Wextra -Werror tests/vga_jpeg_test.c -o /tmp/a3-vga-jpeg && /tmp/a3-vga-jpeg
           cc -std=c11 -Wall -Wextra -Werror tests/a4_fec_test.c prototype/a4_fec.c -o /tmp/a4-fec && /tmp/a4-fec
+          cc -std=c11 -Wall -Wextra -Werror tests/probe_sweep_test.c -o /tmp/a3-sweep && /tmp/a3-sweep
+          cc -std=c11 -O2 -Wall -Wextra -Werror tests/a4_wire_test.c prototype/a4_wire.c prototype/a4_fec.c -o /tmp/a4-wire && /tmp/a4-wire
+          cc -std=c11 -O2 -Wall -Wextra -Werror tools/a4_burst.c prototype/a4_wire.c prototype/a4_fec.c -o /tmp/a4-burst && /tmp/a4-burst
           python3 -m unittest discover -s tests -p 'test_*.py'
+
+      - name: Check A4 memory safety on Linux
+        run: |
+          cc -std=c11 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer -no-pie \
+            tests/a4_wire_test.c prototype/a4_wire.c prototype/a4_fec.c -o /tmp/a4-sanitize
+          /tmp/a4-sanitize
 
   build:
     name: ESP-IDF 5.5.5 / ${{ matrix.mode }}
@@ -37,7 +46,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: [FHSS, FIX-2475, VGA-PROBE]
+        mode: [FHSS, FIX-2475, VGA-PROBE, VGA-SWEEP]
     env:
       RADIO_MODE: ${{ matrix.mode }}
       SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
@@ -59,6 +68,9 @@ jobs:
           elif [[ "$RADIO_MODE" == VGA-PROBE ]]; then
             printf '%s\n' 'CONFIG_A3_VGA_PROBE=y' 'CONFIG_A3_PROBE_QUALITY=26' > sdkconfig.ci-probe
             config="$config;sdkconfig.ci-probe"
+          elif [[ "$RADIO_MODE" == VGA-SWEEP ]]; then
+            printf '%s\n' 'CONFIG_A3_VGA_PROBE=y' 'CONFIG_A3_PROBE_SWEEP=y' > sdkconfig.ci-sweep
+            config="$config;sdkconfig.ci-sweep"
           fi
           docker run --rm -v "$PWD:/project" -w /project \
             -e IDF_GIT_SAFE_DIR=/project -e IDF_TARGET=esp32s3 -e SDKCONFIG_DEFAULTS="$config" \
@@ -67,8 +79,10 @@ jobs:
       - name: Check radio configuration and collect flash files
         shell: bash
         run: |
-          if [[ "$RADIO_MODE" == VGA-PROBE ]]; then
-            jq -e '.A3_VGA_PROBE == true and .A3_PROBE_QUALITY == 26' build/config/sdkconfig.json
+          if [[ "$RADIO_MODE" == VGA-SWEEP ]]; then
+            jq -e '.A3_VGA_PROBE == true and .A3_PROBE_SWEEP == true' build/config/sdkconfig.json
+          elif [[ "$RADIO_MODE" == VGA-PROBE ]]; then
+            jq -e '.A3_VGA_PROBE == true and .A3_PROBE_SWEEP != true and .A3_PROBE_QUALITY == 26' build/config/sdkconfig.json
           elif [[ "$RADIO_MODE" == FHSS ]]; then
             jq -e '.A3_VGA_PROBE != true and .A3_FHSS == true' build/config/sdkconfig.json
           else
@@ -83,15 +97,15 @@ jobs:
               cp "$image" "../package/firmware/$image"
             done
           )
-          cp tools/flash_pair.py tools/observe.py tools/summarize.py tools/link_budget.py \
+          cp tools/vga_sweep.py tools/a4_burst.c tools/flash_pair.py tools/observe.py tools/summarize.py tools/link_budget.py \
             tools/field_report.py tools/field_record.example.json tools/field_recovery.example.json package/tools/
-          if [[ "$RADIO_MODE" != VGA-PROBE ]]; then
+          if [[ "$RADIO_MODE" != VGA-* ]]; then
             cp '烧录两块板.cmd' package/
           fi
           cp QUICKSTART.md package/
-          cp prototype/a4_fec.c prototype/a4_fec.h package/prototype/
+          cp prototype/a4_fec.c prototype/a4_fec.h prototype/a4_wire.c prototype/a4_wire.h package/prototype/
           cp evidence/fhss-recovery.log evidence/fixed-2475MHz.log package/evidence/
-          cp docs/FINAL_PRODUCT.md docs/A4_REBUILD.md package/docs/
+          cp docs/FINAL_PRODUCT.md docs/A4_REBUILD.md docs/A4_VALIDATION.md package/docs/
           elf_sha256=$(sha256sum build/a3_video.elf | cut -d ' ' -f 1)
           # ESP-IDF 5.5.5 calls elf2image with --elf-sha256-offset 0xb0 for apps.
           image_elf_sha256=$(od -An -v -tx1 -j 176 -N 32 package/firmware/a3_video.bin | tr -d '[:space:]')
@@ -107,6 +121,7 @@ jobs:
             sort -z | xargs -0 sha256sum > SHA256SUMS
           python3 -B tools/flash_pair.py --check-only
           python3 -B tools/link_budget.py --jpeg-bytes 12500
+          python3 -B tools/vga_sweep.py report --help
           # Each untouched record is valid input with no measured results (exit 1).
           check_empty_record() {
             local status=0

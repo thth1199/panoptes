@@ -1,4 +1,5 @@
 #include "a4_fec.h"
+#include <string.h>
 
 static uint8_t times_two(uint8_t a)
 {
@@ -25,6 +26,28 @@ static uint8_t inverse(uint8_t a)
         a = multiply(a, a);
     }
     return result;
+}
+
+// Horner's rule computes sum(2^i * shard[i]) with one field doubling
+// per step. Process consecutive bytes so the encoder never needs general
+// field multiplication or the missing-shard solver.
+static void parity(a4_fec_shard_t *group, unsigned k, uint32_t missing,
+                   a4_fec_shard_t p, a4_fec_shard_t q)
+{
+    memset(p, 0, A4_FEC_BYTES);
+    memset(q, 0, A4_FEC_BYTES);
+    for (unsigned i = k; i > 0; --i) {
+        if (missing & (UINT32_C(1) << (i-1))) {
+            // Keep the exponents of all surviving columns unchanged.
+            for (unsigned j = 0; j < A4_FEC_BYTES; ++j) q[j] = times_two(q[j]);
+            continue;
+        }
+        for (unsigned j = 0; j < A4_FEC_BYTES; ++j) {
+            uint8_t v = group[i-1][j];
+            p[j] ^= v;
+            q[j] = times_two(q[j]) ^ v;
+        }
+    }
 }
 
 typedef struct { uint8_t p, q; } column_t;
@@ -60,13 +83,12 @@ bool a4_fec_recover(a4_fec_shard_t *group, unsigned k, uint32_t missing)
     uint8_t det = multiply(a.p, b.q) ^ multiply(b.p, a.q);
     if (!det) return false;
     uint8_t scale = inverse(det);
+    a4_fec_shard_t known_p, known_q;
+    parity(group, k, missing, known_p, known_q);
     for (unsigned j = 0; j < A4_FEC_BYTES; j++) {
-        uint8_t p = 0, q = 0;
-        for (unsigned i = 0; i < count; i++) {
-            if (missing & (UINT32_C(1) << i)) continue;
-            if (coefficients[i].p) p ^= group[i][j];
-            q ^= multiply(group[i][j], coefficients[i].q);
-        }
+        uint8_t p = known_p[j], q = known_q[j];
+        if (!(missing & (UINT32_C(1) << k))) p ^= group[k][j];
+        if (!(missing & (UINT32_C(1) << (k+1)))) q ^= group[k+1][j];
         // In characteristic two subtraction is XOR.
         group[lost[0]][j] = multiply(multiply(p, b.q) ^ multiply(q, b.p), scale);
         if (n == 2) {
@@ -78,6 +100,7 @@ bool a4_fec_recover(a4_fec_shard_t *group, unsigned k, uint32_t missing)
 
 bool a4_fec_encode(a4_fec_shard_t *group, unsigned k)
 {
-    if (!k || k > A4_FEC_MAX_DATA) return false;
-    return a4_fec_recover(group, k, UINT32_C(3) << k);
+    if (!group || !k || k > A4_FEC_MAX_DATA) return false;
+    parity(group, k, 0, group[k], group[k+1]);
+    return true;
 }

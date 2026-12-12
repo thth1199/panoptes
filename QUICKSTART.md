@@ -4,7 +4,7 @@
 
 成品如何装机、13 项指标如何测、哪些扩展需要换硬件，见[最终成品与验收方案](docs/FINAL_PRODUCT.md)。
 
-中期后 A3 保留为独立基线。要做新板，先读 [A4 重做路线与目标](docs/A4_REBUILD.md)。两个实时包保留 v1 协议。第三个 VGA-PROBE 包仅用于摄端采样。
+中期后 A3 保留为独立基线。要做新板，先读 [A4 重做路线与目标](docs/A4_REBUILD.md)。两个实时包保留 v1 协议。VGA-PROBE 和 VGA-SWEEP 是两种单摄端诊断包。
 
 ## 与 main 相比，现场会看到什么
 
@@ -39,7 +39,22 @@
 
 **两处容易误读的结果。** 台架采集看到双方启动横幅时会核对角色、模式和固件指纹。若显示 `FIRMWARE UNVERIFIED`，通常是打开串口时板子已经启动，或用了没有完整指纹的老固件。现场记录要填原片文件名。用一段长录像记录三轮开盒时，三轮使用同一文件名，分别填写互不重叠的时间段。
 
-## 重做前，用原摄端测 VGA
+## 重做前，优先用原摄端一次测四档
+
+分别解压同版本的 VGA-SWEEP 和 FHSS 包。关闭其他串口程序，在 **VGA-SWEEP** 目录执行以下命令。默认摄端 COM17，电脑需有 esptool 与 pySerial。每条 capture 命令前布置对应场景，保持到终端显示 step=4/4，再换场景。新日志不会覆盖已有文件。
+
+```sh
+python tools/flash_pair.py --check-only
+python tools/flash_pair.py --probe --camera-port COM17
+python tools/vga_sweep.py capture --camera-port COM17 --out static.log
+python tools/vga_sweep.py capture --camera-port COM17 --out walk.log
+python tools/vga_sweep.py capture --camera-port COM17 --out texture.log
+python tools/vga_sweep.py report static.log walk.log texture.log
+```
+
+启动时先做一次板内回环，故意每组丢两个符号。然后 Q22、26、30、34 各采约 60 s，连续循环。工具等下一次 Q22 开始。单场景约 4～8 分钟。报告给出静态、走动、快速纹理三轮都达标的最小 Q 候选，或说明无候选。测完回到 FHSS 包重新烧两端。回环未启用无线，画质和实显需另测。[查看完整规则及丢包实验](docs/A4_VALIDATION.md)。
+
+## 只看 Q26 时使用单档 VGA-PROBE
 
 1. 先保留同一提交的 FHSS 完整包，用于恢复实时图传。另在单独目录解压 **panoptes-VGA-PROBE-…**。摄端保持原接线。此包只采集，不发射，屏端等待属于预期。
 2. 关闭串口监视器，在诊断包目录运行下列命令。烧录器检查包和摄端 MAC，仅写摄端。电脑需有 esptool 与 pySerial。更换串口时把两处 COM17 改成实际摄端端口。

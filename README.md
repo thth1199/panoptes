@@ -6,6 +6,8 @@ COM17 的 OV2640 连续拍摄 320×240 JPEG。摄像头端通过 E28 发送，CO
 
 中期已经通过。决赛主线见 [A4 全量重做与验收计划](docs/A4_REBUILD.md)，包含双射频预算、VGA 选型、存储恢复与三人排期。A3 的接线、复测和回退见 [A3 装机与逐项验收](docs/FINAL_PRODUCT.md)。下文所述双板图传仍是 A3。
 
+**已有摄端，准备选 VGA 画质**时，下载 VGA-SWEEP 单摄端诊断包。它会先做一次 v2 板内丢片恢复，再自动测 Q22、26、30、34 四档。详见 [采集命令、选档规则和抗突发实验](docs/A4_VALIDATION.md)。
+
 ## 在这两块板上使用
 
 1. 装好两个 E28 天线。调试时 J5 断开、JP1 跳帽取下，用各自开发板的 USB 供电。使用摄像头端和带屏端原先测试通过的接线，暂时取出 TF 卡。
@@ -103,7 +105,7 @@ python tools/observe.py --replay evidence/fhss-recovery.log
 
 ### 测量不同场景的 JPEG 大小
 
-以下针对 **A3 QVGA 实时固件**。要测原生 VGA，按[速查末节](QUICKSTART.md)用 VGA-PROBE 包单独烧摄端。该诊断模式禁用射频，只采样。用 `python tools/link_budget.py --scene-log 日志路径` 可逐窗比较帧长对链路预算的影响。
+以下针对 **A3 QVGA 实时固件**。要测原生 VGA，按[操作速查](QUICKSTART.md)用 VGA-PROBE（单档）或 VGA-SWEEP（四档）单独烧摄端。该诊断模式禁用射频，只采样。用 `python tools/link_budget.py --scene-log 日志路径` 可逐窗比较帧长对链路预算的影响。
 
 将镜头对准要测的场景，在两端串口空闲时运行以下命令。相机确认后采集约 60 秒。静态画面、有人走动、纹理丰富或快速变化的画面各做一次，用不同文件名保存，便于对照。
 
@@ -136,5 +138,9 @@ cc -std=c11 -Wall -Wextra -Werror tests/battery_sample_test.c -o /tmp/a3-battery
 cc -std=c11 -Wall -Wextra -Werror tests/display_glyph_test.c -o /tmp/a3-glyph && /tmp/a3-glyph
 cc -std=c11 -Wall -Wextra -Werror tests/vga_jpeg_test.c -o /tmp/a3-vga-jpeg && /tmp/a3-vga-jpeg
 cc -std=c11 -Wall -Wextra -Werror tests/a4_fec_test.c prototype/a4_fec.c -o /tmp/a4-fec && /tmp/a4-fec
+cc -std=c11 -Wall -Wextra -Werror tests/probe_sweep_test.c -o /tmp/a3-sweep && /tmp/a3-sweep
+cc -std=c11 -O2 -Wall -Wextra -Werror tests/a4_wire_test.c prototype/a4_wire.c prototype/a4_fec.c -o /tmp/a4-wire && /tmp/a4-wire
+cc -std=c11 -O2 -Wall -Wextra -Werror tools/a4_burst.c prototype/a4_wire.c prototype/a4_fec.c -o /tmp/a4-burst && /tmp/a4-burst
+cc -std=c11 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer -no-pie \
 python3 -m unittest discover -s tests -p 'test_*.py'
 ```

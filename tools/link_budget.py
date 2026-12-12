@@ -3,6 +3,7 @@ import argparse
 import time
 from dataclasses import dataclass
 from functools import lru_cache
+from math import prod
 from pathlib import Path
 
 if __package__:
@@ -24,10 +25,17 @@ class Estimate:
     recoverable: float   # mathematical probability, NOT valid video time
 
 
+def group_lengths(k):
+    """Distribute data pairs round-robin, then put any singleton in the next group."""
+    groups = (k + GROUP - 1) // GROUP
+    q, r = divmod(k // 2, groups)
+    return tuple(2*q + 2*(g < r) + (g == r and k % 2) for g in range(groups))
+
+
 @lru_cache(maxsize=128)
 def group_success(data, mirror, p, correlation):
     # Equal marginal packet loss p. Same-slot Bernoulli correlation only.
-    # Groups start on a slot boundary (all non-final groups have 18 packets).
+    # Both transmissions in a slot belong to the same group.
     both = p*p + correlation*p*(1-p)
     if mirror:
         outcomes = (1-both, both, 0.0)
@@ -36,8 +44,8 @@ def group_success(data, mirror, p, correlation):
         single = 2*(p-both)
         outcomes = ((1-p)**2 + correlation*p*(1-p), single, both)
         pairs, odd = divmod(data + 2, 2)
-    # Only retain coefficients for 0, 1 or 2 erasures. A short last group
-    # has a single transmission in its final slot if its length is odd.
+    # Keep only coefficients for 0, 1 or 2 erasures. At most one striped
+    # group has a singleton slot, and that group need not be the last.
     a, b, c = (1-p, p, 0.0) if odd else (1.0, 0.0, 0.0)
     x, y, z = outcomes
     for _ in range(pairs):
@@ -57,19 +65,17 @@ def estimate(mode, size, packet_us=1800, reserve_us=6000, loss=0.02, correlation
         success = q**k + k*loss*q**(k-1)*(1-loss**2)
     else:
         k = (size + CHUNK - 1) // CHUNK
-        full, tail = divmod(k, GROUP)
-        symbols = k + 2 * (full + bool(tail))
+        lengths = group_lengths(k)
+        symbols = k + 2 * len(lengths)
         mirror = mode == MODES[1]
         packets = 2*symbols if mirror else symbols
         slots = (packets+1)//2
-        success = group_success(GROUP, mirror, loss, correlation)**full
-        if tail:
-            success *= group_success(tail, mirror, loss, correlation)
+        success = prod(group_success(n, mirror, loss, correlation) for n in lengths)
     return Estimate(packets, slots, slots*packet_us + reserve_us, min(1.0, success))
 
 
 def capacity(mode, fps, packet_us, reserve_us):
-    """Largest JPEG within an integer slot budget, including a short last group."""
+    """Largest JPEG within an integer slot budget, including parity and any singleton."""
     low, high = 0, LIMITS[MODES.index(mode)]
     while low < high:
         mid = (low + high + 1) // 2

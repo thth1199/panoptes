@@ -71,6 +71,19 @@ class FirmwarePackageTests(unittest.TestCase):
             flash_pair.main(["--probe", "--camera-port", "COM8"])
             self.assertEqual(run.call_args_list, [call("COM8", "read_mac", capture=True), call("COM8", *WRITE)])
 
+    def test_sweep_requires_explicit_camera_only_flash(self):
+        self.new_package()
+        self.build.write_text(self.build.read_text().replace("FHSS", "VGA-SWEEP"))
+        self.write_manifest()
+        with patch.object(flash_pair, "invoke") as run, redirect_stderr(io.StringIO()), redirect_stdout(io.StringIO()) as out:
+            with self.assertRaises(SystemExit):
+                flash_pair.main([])
+            run.assert_not_called()
+            run.side_effect = [CAMERA, ""]
+            flash_pair.main(["--probe"])
+            self.assertEqual(run.call_args_list, [call("COM17", "read_mac", capture=True), call("COM17", *WRITE)])
+            self.assertIn("VGA-SWEEP flashed", out.getvalue())
+
     def test_duplicate_mode_rejected(self):
         self.new_package()
         self.build.write_text(self.build.read_text() + "mode=VGA-PROBE\n")
